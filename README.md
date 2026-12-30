@@ -2,60 +2,57 @@
 
 [English](README.en.md) · [安装指南](docs/setup.md) · [架构与源码](docs/architecture.md) · [测试结果](docs/validation.md)
 
-在 AMD Ryzen AI Max+ 395 上用 CPU 跑 [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81) 的两个遥感示例。用 **Clay** 从五景 Sentinel-2 影像中找相似切片，或用 **Maritime** 在整景光学和雷达影像中检测船舶。
+在 CPU 上运行 [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) 的卫星影像检索和船舶检测，无需 CUDA 或 ROCm。
 
-这套实现保留了 GeoNeMo 的 REST、MCP、地理知识库（GKB）和参考 Console。影像处理、编码和检测都在 CPU 上运行，集成显卡可以留给本地语言模型。
+我们在搭载 AMD Ryzen AI Max+ 395 的 Linux 工作站上复现了两个示例。
 
-## 先找一张相似的港区切片
+- **[Clay 影像检索](docs/validation.md#港区相似切片检索)**　从 910 张 Sentinel-2 切片中检索相似影像。FAISS 和 GeoNeMo 在线服务返回的前 14 张切片及其顺序均与官方示例一致。
+- **[Maritime 船舶检测](docs/validation.md#maritime-船舶检测)**　在 Sentinel-1 雷达影像和 Sentinel-2 光学影像中定位船舶。我们用离线脚本和 MCP 分别处理同一景光学影像，两次都检出 304 个船舶候选。
 
-示例覆盖洛杉矶港和长滩港。程序把五景影像切成 910 张大小为 128 × 128 像素的切片，用 Clay v1.5 编码，再从中找出与查询图最相似的 14 张。
+## CPU 适配
 
-在 Ubuntu 24.04 x86_64 上，以普通用户运行。需要系统 Python 3.12、Git、Bash、curl、flock 和 sha256sum。首次运行会下载约 3.01 GB 影像和 5.16 GB 权重，软件依赖另计。
+项目沿用 GeoNeMo 的 REST、MCP、地理知识库（GKB）和原版 Console。影像处理与模型推理都在 CPU 上执行，Radeon 8060S 可以留给本地语言模型。
+
+| 处理步骤 | 上游实现 | CPU 实现 |
+|---|---|---|
+| 影像解码、坐标转换与重采样 | cuGeo、nvJPEG2000 | [Rasterio、GDAL、pyproj](geo/sentinel.py) 和 [NumPy](geo/kernels.py) |
+| 切片编码 | Clay v1.5 GPU 推理 | [PyTorch FP32](geo/embed.py)，复用上游 `ClayEncoder` |
+| 离线向量检索 | cuVS | [FAISS `IndexFlatL2`](geo/table.py) 精确检索 |
+| 整景船舶检测 | Maritime 远程 GPU 任务 | [本地执行器](geo/maritime/jobs.py)调用 [CircleNet](geo/maritime/s1.py) 或 [AllenAI 检测器](geo/maritime/s2.py) |
+
+在线检索使用 [Milvus CPU FLAT](geo/publish.py)。向量数达到 1,024 条时，上游配置会[切换索引类型](docs/architecture.md#cuda-相关操作如何在-cpu-上运行)。
+
+## 快速开始
+
+这个例子在本地检索洛杉矶港和长滩港的五景 Sentinel-2 影像，无需启动数据库或 Web 服务。
+
+使用 Ubuntu 24.04 x86-64 的普通用户账号，准备好 Python 3.12、Bash、Git、curl、flock 和 sha256sum。首次运行会下载约 8.17 GB 的影像和模型权重，软件依赖另计。
 
 ```bash
 git clone https://github.com/swooshzq1012/geonemo-amd-cpu.git
 cd geonemo-amd-cpu
-bash scripts/check.sh basic
 bash scripts/bootstrap.sh cpu
-bash scripts/check.sh cpu
 bash scripts/produce.sh --full
 ```
 
-只想检查源码时，运行到 `basic` 即可。完整排名保存在 `local/geo/artifacts/offline.json`。用下面的命令查看第一名。
+脚本先将影像切成 128 × 128 像素的图块，再用 Clay 编码。查询图取自 2026 年 10 月 4 日的 `r7296 c9472`。排除查询图本身后，程序打印 14 条匹配结果。测试机上的前三条如下。
 
-```bash
-python3 - <<'PY'
-import json
-from pathlib import Path
-
-result = json.loads(Path("local/geo/artifacts/offline.json").read_text())
-hit = result["matches"][0]
-print(hit["date"], hit["chip"], round(hit["score"], 7))
-PY
+```text
+1 2026-10-14 r7040 c9472 -0.0355845
+2 2026-10-24 r7296 c9344 -0.0597222
+3 2026-10-14 r7040 c9344 -0.0613763
 ```
 
-在[测试机](docs/validation.md)上，查询图是 2026 年 10 月 4 日的 `r7296 c9472`，第一名为 `2026-10-14 r7040 c9472 -0.0355845`。分数是欧氏距离平方的相反数，越接近零，两张切片越相似。FAISS、本机 MCP 和官方教程给出的前 14 名顺序一致。
+每行依次为排名、日期、行号、列号和分数。分数越接近 0，切片越相似。完整结果保存在 `local/geo/artifacts/offline.json`。
 
-## 接下来可以做什么
+## 部署与集成
 
-| 目标 | 入口 |
-|---|---|
-| 通过 REST 或 MCP 查询 | [启动 Toolkit 和 Milvus](docs/setup.md#2-启动-geonemo-服务)，把同一批向量导入 `s2-sample-amd` |
-| 查看船舶候选的位置和数量 | [运行 Maritime](docs/setup.md#3-运行-maritime-船舶检测)。示例光学整景检出 304 个候选，每个候选都有坐标和检测分数 |
-| 在网页中查看任务、分割结果或使用 Pi | 同机安装配套项目 [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps) |
-| 对照原始实现 | [架构图和源码对照](docs/architecture.md) · [完整测试数据](validation/ryzen-ai-max-395.json) |
+- [启动 GeoNeMo 服务](docs/setup.md#2-启动-geonemo-服务)，导入向量并通过 REST 或 MCP 检索。开发环境默认关闭 REST 认证，请仅监听 `127.0.0.1`。
+- [运行 Maritime](docs/setup.md#3-运行-maritime-船舶检测)，准备整景产品和检测权重，导出船舶候选的位置与分数。
+- 安装 [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps)，用 Pi Agent 调用模型，在任务中心查看分割掩膜和船舶叠图。
 
-## CPU 适配改了哪些部分
+## 许可
 
-| 环节 | CPU 实现 |
-|---|---|
-| Sentinel-2 读取和重采样 | [Rasterio、GDAL 和 pyproj](geo/sentinel.py) 读取 JPEG2000 窗口并转换坐标。[NumPy](geo/kernels.py) 处理辐射校正和插值，覆盖示例使用的 cuGeo 与 nvJPEG2000 操作 |
-| Clay 编码 | [PyTorch CPU FP32](geo/embed.py) 调用上游 `ClayEncoder`，每张切片生成一个 1,024 维向量 |
-| 相似度检索 | [PyArrow](geo/table.py) 导出向量表，FAISS 在 CPU 上执行原示例中 cuVS 的精确近邻检索。[在线服务](geo/publish.py) 使用 Milvus CPU FLAT。当前配置适用于少于 1,024 条向量的示例库 |
-| 整景船舶检测 | 官方控制器把任务交给[本地执行器](geo/maritime/jobs.py)。[CircleNet](geo/maritime/s1.py) 处理 Sentinel-1 雷达数据，[AllenAI](geo/maritime/s2.py) 处理 Sentinel-2 光学数据 |
+原创代码采用 [MIT](LICENSE)。两份改编自 NVIDIA 的推理文件沿用 [Apache-2.0](LICENSES/Apache-2.0.txt)。详见[第三方来源](THIRD_PARTY.md)和[版权声明](NOTICE)。
 
-## 使用与贡献
-
-遇到安装问题可查阅[常见问题](docs/setup.md#常见问题)，或在 [Issues](https://github.com/swooshzq1012/geonemo-amd-cpu/issues) 中附上系统版本、运行命令和脱敏后的报错。开发环境的 REST 接口未启用身份认证，请保持回环监听。详见[安全说明](SECURITY.md)。
-
-原创代码采用 [MIT](LICENSE)。两份由 NVIDIA 源码改编的推理文件沿用 [Apache-2.0](LICENSES/Apache-2.0.txt)。[版权声明](NOTICE) · [第三方来源](THIRD_PARTY.md) · [贡献指南](CONTRIBUTING.md)
+[常见问题](docs/setup.md#常见问题) · [报告问题](https://github.com/swooshzq1012/geonemo-amd-cpu/issues) · [贡献指南](CONTRIBUTING.md) · [安全说明](SECURITY.md)
