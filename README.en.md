@@ -27,12 +27,14 @@ GDAL decodes JPEG 2000 imagery in place of nvJPEG2000. Offline search uses FAISS
 
 ## Quick start
 
+For Pi Agent and the task center, pair this CPU release (`v0.1.0`) with [GeoNeMo Extensions & Apps v0.1.0](https://github.com/swooshzq1012/geonemo-extensions-apps/tree/v0.1.0). Both use [NVIDIA GeoNeMo `d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81).
+
 Search five Sentinel-2 scenes covering the ports of Los Angeles and Long Beach. This example runs offline once the inputs are downloaded. It needs no database or web service.
 
 Use a regular user account on Ubuntu 24.04 x86-64 with Python 3.12, Bash, Git, curl, flock and sha256sum. The first run downloads about 8.17 GB of imagery and model weights in addition to software dependencies.
 
 ```bash
-git clone https://github.com/swooshzq1012/geonemo-amd-cpu.git
+git clone --branch v0.1.0 https://github.com/swooshzq1012/geonemo-amd-cpu.git
 cd geonemo-amd-cpu
 bash scripts/bootstrap.sh cpu
 bash scripts/produce.sh --full
@@ -50,11 +52,11 @@ Each row lists rank, date, row, column and score. The script saves the full resu
 
 ## Maritime vessel detection
 
-Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical imagery. On the October 24 Sentinel-2 scene, the [offline run and the MCP job](docs/validation.md#maritime-船舶检测) each returned **304 candidates**. Of those, [93 fell inside the Los Angeles and Long Beach port area](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/validation.md#4-maritime-与三项案例).
+Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical imagery. On the October 24 Sentinel-2 scene, the [offline run and the MCP job](docs/validation.md#maritime-船舶检测) each returned **304 candidates**. Of those, [93 fell inside the Los Angeles and Long Beach port area](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md#4-maritime-与三项案例).
 
 ![Maritime review showing 93 port candidates on the left and a close-up of candidate 000162 on the right](docs/screenshots/maritime-port.png)
 
-*The yellow circle marks candidate 000162, shown at right. It falls within the footprint of the October 4 query patch. The screenshot comes from the [Maritime review page](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/geoext/maritime/review.html) in the extensions project.*
+*The yellow circle marks candidate 000162, shown at right. It falls within the footprint of the October 4 query patch. The screenshot comes from the [Maritime review page](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/geoext/maritime/review.html) in the extensions project.*
 
 ## Services and integrations
 
@@ -63,6 +65,8 @@ Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical im
 - Install [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps) to call models from Pi Agent and inspect segmentation masks and vessel overlays in the task center.
 
 ## License
+
+Contains modified Copernicus Sentinel data (2026).
 
 Original contributions use the [MIT License](LICENSE). The two inference files adapted from NVIDIA retain [Apache-2.0](LICENSES/Apache-2.0.txt). See [third-party sources](THIRD_PARTY.md) and [NOTICE](NOTICE).
 

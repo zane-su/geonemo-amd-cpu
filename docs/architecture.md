@@ -85,6 +85,6 @@ flowchart TB
 
 ## 接入扩展项目
 
-[GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/architecture.md) 在同一台机器上读取已校验的 GeoNeMo 源码、Python 环境、切片及选定的 SAFE 产品。它通过 REST、只读 HTTP MCP 和 Maritime stdio MCP 获取目录及任务结果，用切片 ID、记录号和任务号关联样本与叠图。
+[GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/architecture.md) 在同一台机器上读取已校验的 GeoNeMo 源码、Python 环境、切片及选定的 SAFE 产品。它通过 REST、只读 HTTP MCP 和 Maritime stdio MCP 获取目录及任务结果，用切片 ID、记录号和任务号关联样本与叠图。
 
 基础平台可单独运行。扩展项目管理样本版本、五个实验模型、Pi、专题报告和任务中心。两个项目各有独立的启动脚本和 Console。

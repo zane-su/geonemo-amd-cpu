@@ -31,7 +31,7 @@
 | 接口检索 | Milvus FLAT 数据集 `s2-sample-amd`。对照官方脚本、FAISS 和 HTTP MCP | 共 910 条记录。前 14 名次序相同，离线与在线最大分数差约 3.82 × 10⁻⁹ |
 | GKB 和目录 | 核对 15 个检索引用和 2 个合成记录引用，再测试重复写入、只读权限及无匹配查询 | 写入能去重，只读 MCP 拒绝写入。无匹配时返回空列表 |
 
-云量查询使用上游的合成目录记录，验证的是检索条件和权限。真实影像的筛选结果见[扩展项目的水体实验](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/validation.md)。
+云量查询使用上游的合成目录记录，验证的是检索条件和权限。真实影像的筛选结果见[扩展项目的水体实验](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md)。
 
 ## Maritime 船舶检测
 
@@ -50,7 +50,7 @@ Catalog 登记了六景完整产品，其中一景 Sentinel-1 包含 14 个文�
 
 ### Sentinel-1 切块
 
-对 `s1-20261020` 的 GRD 数据标定并归一化，从第 7,680 行、第 12,288 列开始取一个 2,048 × 2,048 的双极化切块。CPU 以 FP32 加载 1,016 个状态项，模型的五个输出张量均为有限值。另一次[两项目联测](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/validation.md)覆盖了 S1 整景合并、定位和网页叠图。
+对 `s1-20261020` 的 GRD 数据标定并归一化，从第 7,680 行、第 12,288 列开始取一个 2,048 × 2,048 的双极化切块。CPU 以 FP32 加载 1,016 个状态项，模型的五个输出张量均为有限值。另一次[两项目联测](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md)覆盖了 S1 整景合并、定位和网页叠图。
 
 ## 平台回归
 

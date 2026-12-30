@@ -27,12 +27,14 @@ GDAL 负责原来由 nvJPEG2000 完成的影像解码。离线检索使用 FAISS
 
 ## 快速开始
 
+需要 Pi Agent 和任务中心时，请将基础平台 `v0.1.0` 与 [GeoNeMo Extensions & Apps v0.1.0](https://github.com/swooshzq1012/geonemo-extensions-apps/tree/v0.1.0) 配套安装。两者使用同一版 [NVIDIA GeoNeMo `d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81)。
+
 这个例子在本地检索洛杉矶港和长滩港的五景 Sentinel-2 影像，无需启动数据库或 Web 服务。
 
 使用 Ubuntu 24.04 x86-64 的普通用户账号，准备好 Python 3.12、Bash、Git、curl、flock 和 sha256sum。首次运行会下载约 8.17 GB 的影像和模型权重，软件依赖另计。
 
 ```bash
-git clone https://github.com/swooshzq1012/geonemo-amd-cpu.git
+git clone --branch v0.1.0 https://github.com/swooshzq1012/geonemo-amd-cpu.git
 cd geonemo-amd-cpu
 bash scripts/bootstrap.sh cpu
 bash scripts/produce.sh --full
@@ -50,11 +52,11 @@ bash scripts/produce.sh --full
 
 ## Maritime 船舶检测
 
-Maritime 在 Sentinel-1 雷达影像和 Sentinel-2 光学影像上定位船舶。对 10 月 24 日的 Sentinel-2 整景影像，[离线推理和 MCP 任务](docs/validation.md#maritime-船舶检测)都得到 **304 个候选**，其中 [93 个位于洛杉矶港和长滩港附近](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/validation.md#4-maritime-与三项案例)。
+Maritime 在 Sentinel-1 雷达影像和 Sentinel-2 光学影像上定位船舶。对 10 月 24 日的 Sentinel-2 整景影像，[离线推理和 MCP 任务](docs/validation.md#maritime-船舶检测)都得到 **304 个候选**，其中 [93 个位于洛杉矶港和长滩港附近](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md#4-maritime-与三项案例)。
 
 ![Maritime 船舶复核页，左侧显示港区候选分布，右侧放大选中的 000162 号候选](docs/screenshots/maritime-port.png)
 
-*[Maritime 复核页](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/geoext/maritime/review.html)来自扩展项目。左图黄圈选中的 000162 号候选位于 10 月 4 日查询图覆盖的海域，右图显示该候选在 10 月 24 日影像中的局部细节。*
+*[Maritime 复核页](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/geoext/maritime/review.html)来自扩展项目。左图黄圈选中的 000162 号候选位于 10 月 4 日查询图覆盖的海域，右图显示该候选在 10 月 24 日影像中的局部细节。*
 
 ## 部署与集成
 
@@ -63,6 +65,8 @@ Maritime 在 Sentinel-1 雷达影像和 Sentinel-2 光学影像上定位船舶�
 - 安装 [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps)，用 Pi Agent 调用模型，在任务中心查看分割掩膜和船舶叠图。
 
 ## 许可
+
+Contains modified Copernicus Sentinel data (2026).
 
 原创代码采用 [MIT](LICENSE)。两份改编自 NVIDIA 的推理文件沿用 [Apache-2.0](LICENSES/Apache-2.0.txt)。详见[第三方来源](THIRD_PARTY.md)和[版权声明](NOTICE)。
 
