@@ -1,13 +1,16 @@
 # GeoNeMo AMD CPU
 
-[English](README.en.md) · [安装指南](docs/setup.md) · [架构与源码](docs/architecture.md) · [测试结果](docs/validation.md)
+[English](README.en.md) · [快速开始](#快速开始) · [船舶检测](#maritime-船舶检测) · [安装指南](docs/setup.md) · [架构与源码](docs/architecture.md) · [测试结果](docs/validation.md)
 
-在 CPU 上运行 [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) 的卫星影像检索和船舶检测，无需 CUDA 或 ROCm。
+在 CPU 上运行 [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) 的卫星影像检索和船舶检测，无需 CUDA 或 ROCm。我们在搭载 AMD Ryzen AI Max+ 395 的 Linux 工作站上复现了两个官方示例。
 
-我们在搭载 AMD Ryzen AI Max+ 395 的 Linux 工作站上复现了两个示例。
+## 港区相似切片检索
 
-- **[Clay 影像检索](docs/validation.md#港区相似切片检索)**　从 910 张 Sentinel-2 切片中检索相似影像。FAISS 和 GeoNeMo 在线服务返回的前 14 张切片及其顺序均与官方示例一致。
-- **[Maritime 船舶检测](docs/validation.md#maritime-船舶检测)**　在 Sentinel-1 雷达影像和 Sentinel-2 光学影像中定位船舶。我们用离线脚本和 MCP 分别处理同一景光学影像，两次都检出 304 个船舶候选。
+我们用 Clay v1.5 对长滩港附近的 910 张 Sentinel-2 切片编码，再用左上角的船舶影像检索相似切片。查询图拍摄于 2026 年 10 月 4 日，排名第一的切片来自 10 月 14 日。FAISS 和 GeoNeMo 在线服务返回的[前 14 张切片及其顺序](docs/validation.md#港区相似切片检索)均与官方示例一致。
+
+![Clay 检索报告，左上角为查询图，其余 14 张港区切片按相似度从高到低排列](docs/screenshots/clay-retrieval-zh.png)
+
+*截图来自本机定制的 GKB 报告。切片下方依次标出观测日期、位置和匹配分数。分数越接近 0，两张图越相似。*
 
 ## CPU 适配
 
@@ -15,12 +18,12 @@
 
 | 处理步骤 | 上游实现 | CPU 实现 |
 |---|---|---|
-| 影像解码、坐标转换与重采样 | cuGeo、nvJPEG2000 | [Rasterio、GDAL、pyproj](geo/sentinel.py) 和 [NumPy](geo/kernels.py) |
-| 切片编码 | Clay v1.5 GPU 推理 | [PyTorch FP32](geo/embed.py)，复用上游 `ClayEncoder` |
-| 离线向量检索 | cuVS | [FAISS `IndexFlatL2`](geo/table.py) 精确检索 |
+| 解码、坐标转换与重采样 | [cuGeo](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) | [Rasterio、GDAL、pyproj](geo/sentinel.py) 和 [NumPy](geo/kernels.py) |
+| 切片编码 | Clay v1.5 GPU 推理 | [PyTorch FP32](geo/embed.py)，复用上游编码器 |
+| 离线向量检索 | cuVS | [FAISS](geo/table.py) 精确检索 |
 | 整景船舶检测 | Maritime 远程 GPU 任务 | [本地执行器](geo/maritime/jobs.py)调用 [CircleNet](geo/maritime/s1.py) 或 [AllenAI 检测器](geo/maritime/s2.py) |
 
-在线检索使用 [Milvus CPU FLAT](geo/publish.py)。向量数达到 1,024 条时，上游配置会[切换索引类型](docs/architecture.md#cuda-相关操作如何在-cpu-上运行)。
+GDAL 负责原来由 nvJPEG2000 完成的影像解码。离线检索使用 FAISS 的 `IndexFlatL2`，在线检索使用 [Milvus CPU FLAT](geo/publish.py)。向量数达到 1,024 条时，上游配置会[切换索引类型](docs/architecture.md#cuda-相关操作如何在-cpu-上运行)。
 
 ## 快速开始
 
@@ -43,7 +46,15 @@ bash scripts/produce.sh --full
 3 2026-10-14 r7040 c9344 -0.0613763
 ```
 
-每行依次为排名、日期、行号、列号和分数。分数越接近 0，切片越相似。完整结果保存在 `local/geo/artifacts/offline.json`。
+每行依次为排名、日期、行号、列号和分数。完整结果保存在 `local/geo/artifacts/offline.json`。
+
+## Maritime 船舶检测
+
+Maritime 在 Sentinel-1 雷达影像和 Sentinel-2 光学影像上定位船舶。对 10 月 24 日的 Sentinel-2 整景影像，[离线推理和 MCP 任务](docs/validation.md#maritime-船舶检测)都得到 **304 个候选**，其中 [93 个位于洛杉矶港和长滩港附近](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/validation.md#4-maritime-与三项案例)。
+
+![Maritime 船舶复核页，左侧显示港区候选分布，右侧放大选中的 000162 号候选](docs/screenshots/maritime-port.png)
+
+*[Maritime 复核页](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/geoext/maritime/review.html)来自扩展项目。左图黄圈选中的 000162 号候选位于 10 月 4 日查询图覆盖的海域，右图显示该候选在 10 月 24 日影像中的局部细节。*
 
 ## 部署与集成
 

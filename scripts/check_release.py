@@ -62,8 +62,16 @@ def main():
     entries = dict(snapshot())
     require(TOP <= entries.keys(), "Missing release files. Stage the intended sources first.")
     links = 0
+    screenshots = {}
     for name, content in entries.items():
         path = PurePosixPath(name)
+        if path.parent == PurePosixPath("docs/screenshots") and path.suffix == ".png":
+            require(
+                len(content) < 1024 * 1024 and content.startswith(b"\x89PNG\r\n\x1a\n"),
+                f"Invalid screenshot {name}",
+            )
+            screenshots[name] = hashlib.sha256(content).hexdigest()
+            continue
         require(
             name in TOP or (path.parts[0] in PUBLIC and path.suffix in KINDS),
             f"Unexpected file {name}",
@@ -87,6 +95,12 @@ def main():
             )
             links += 1
 
+    # Only reviewed captures are allowed in the source archive.
+    expected = "".join(f"{screenshots[n]}  {n}\n" for n in sorted(screenshots)).encode()
+    require(
+        expected and entries.get("docs/screenshots.sha256") == expected,
+        "Screenshot set changed. Review the images and docs/screenshots.sha256.",
+    )
     summary = json.loads(entries["validation/ryzen-ai-max-395.json"])
     variables = dict(
         line.split("=", 1)
@@ -110,7 +124,7 @@ def main():
         "Inconsistent validation record",
     )
     print(
-        f"Release OK. {len(entries)} text files, {sum(map(len, entries.values()))} bytes, {links} relative links. Producer identity matches."
+        f"Release OK. {len(entries)} files ({len(screenshots)} screenshots), {sum(map(len, entries.values()))} bytes, {links} relative links. Producer identity matches."
     )
 
 

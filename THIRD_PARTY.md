@@ -12,6 +12,8 @@
 | [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt) 和 [`LICENSES/NVIDIA-NOTICE.txt`](LICENSES/NVIDIA-NOTICE.txt) | 上游 Apache-2.0 许可和 NVIDIA 版权声明适用于上述两份改编文件，文件头记录了改动 |
 | 锁文件、公开样本清单、校验摘要及测试结果 | 记录下载位置、版本、文件校验值和测试条件。模型、数据与软件分别适用原始许可 |
 
+[README 截图](docs/screenshots)来自本机的 GeoNeMo GKB 定制报告和 [Maritime 复核页](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/geoext/maritime/review.html)。画面包含经过处理的 Sentinel-2 真彩色切片和检测标记。Contains modified Copernicus Sentinel data (2026).
+
 ## 安装时获取的组件
 
 | 组件 | 固定来源和使用方式 |

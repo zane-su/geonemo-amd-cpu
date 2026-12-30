@@ -1,26 +1,29 @@
 # GeoNeMo AMD CPU
 
-[中文](README.md) · [Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
+[中文](README.md) · [Quick start](#quick-start) · [Vessel detection](#maritime-vessel-detection) · [Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
 
-Run [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) image retrieval and vessel detection on a CPU without CUDA or ROCm.
+Run [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) image retrieval and vessel detection on a CPU without CUDA or ROCm. We reproduced two upstream examples on a Linux workstation with an AMD Ryzen AI Max+ 395.
 
-We reproduced two upstream examples on a Linux workstation with an AMD Ryzen AI Max+ 395.
+## Finding similar patches
 
-- **[Clay image retrieval](docs/validation.md#港区相似切片检索)** searches 910 Sentinel-2 patches. FAISS and the GeoNeMo retrieval service returned the same top 14 matches in the same order as the upstream example.
-- **[Maritime vessel detection](docs/validation.md#maritime-船舶检测)** processes Sentinel-1 radar and Sentinel-2 optical imagery. On the same Sentinel-2 scene, an offline run and a job submitted through MCP each returned 304 vessel candidates.
+The query at the top left shows a vessel off Long Beach on October 4. We used Clay v1.5 to search 910 Sentinel-2 patches. The closest match came from October 14. FAISS and the GeoNeMo retrieval service returned the [same 14 patches in the same order](docs/validation.md#港区相似切片检索) as the upstream example.
+
+![Clay retrieval report with the query at top left and 14 harbor patches ranked by similarity](docs/screenshots/clay-retrieval-en.png)
+
+*Our local GKB report shows the acquisition date and location under each patch. Scores closer to zero indicate a closer match.*
 
 ## CPU support
 
 The project retains GeoNeMo's REST and MCP interfaces, geographic knowledge base (GKB) and reference Console. Image processing and inference run on the CPU, leaving the Radeon 8060S available for a local language model.
 
-| Operation | Upstream | CPU |
+| Step | GPU | CPU |
 |---|---|---|
-| Raster processing | cuGeo and nvJPEG2000 | [Rasterio, GDAL, pyproj](geo/sentinel.py) and [NumPy](geo/kernels.py) |
-| Patch embeddings | Clay v1.5 on GPU | [PyTorch FP32](geo/embed.py) using the upstream Clay encoder |
-| Offline vector search | cuVS | [FAISS](geo/table.py) exact L2 search |
-| Vessel detection | Remote GPU jobs | [Local worker](geo/maritime/jobs.py) with [CircleNet](geo/maritime/s1.py) or [AllenAI](geo/maritime/s2.py) |
+| Raster I/O | [cuGeo](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) | [Rasterio, GDAL, pyproj](geo/sentinel.py) and [NumPy](geo/kernels.py) |
+| Encoding | Clay v1.5 on GPU | [PyTorch FP32](geo/embed.py) using the upstream Clay encoder |
+| Search | cuVS | [FAISS](geo/table.py) exact L2 search |
+| Vessels | Remote jobs | [Local worker](geo/maritime/jobs.py) with [CircleNet](geo/maritime/s1.py) or [AllenAI](geo/maritime/s2.py) |
 
-Online retrieval uses [Milvus CPU FLAT](geo/publish.py). The upstream configuration [switches index types](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) at 1,024 vectors.
+GDAL decodes JPEG 2000 imagery in place of nvJPEG2000. Offline search uses FAISS `IndexFlatL2`. Online retrieval uses [Milvus CPU FLAT](geo/publish.py). The upstream configuration [switches index types](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) at 1,024 vectors.
 
 ## Quick start
 
@@ -43,7 +46,15 @@ Clay encodes 910 patches, each 128 × 128 pixels. The script uses `r7296 c9472` 
 3 2026-10-14 r7040 c9344 -0.0613763
 ```
 
-Each row lists rank, date, row, column and score. Scores closer to zero indicate a closer match. The script saves the full results to `local/geo/artifacts/offline.json`.
+Each row lists rank, date, row, column and score. The script saves the full results to `local/geo/artifacts/offline.json`.
+
+## Maritime vessel detection
+
+Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical imagery. On the October 24 Sentinel-2 scene, the [offline run and the MCP job](docs/validation.md#maritime-船舶检测) each returned **304 candidates**. Of those, [93 fell inside the Los Angeles and Long Beach port area](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/docs/validation.md#4-maritime-与三项案例).
+
+![Maritime review showing 93 port candidates on the left and a close-up of candidate 000162 on the right](docs/screenshots/maritime-port.png)
+
+*The yellow circle marks candidate 000162, shown at right. It falls within the footprint of the October 4 query patch. The screenshot comes from the [Maritime review page](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/main/geoext/maritime/review.html) in the extensions project.*
 
 ## Services and integrations
 

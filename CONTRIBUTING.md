@@ -27,4 +27,6 @@ bash scripts/check.sh maritime
 3. 同步更新[架构](docs/architecture.md)、[测试记录](docs/validation.md)与[组件来源](THIRD_PARTY.md)。运行 `git diff --cached --check` 和 `python3 -B scripts/check_release.py` 核对暂存文件。
 4. 检查提交范围。模型、原始影像、数据库、网络配置和凭据留在本机，`local/` 和 `geonemo/` 已列入忽略清单。
 
+更新 README 截图时，先检查画面中有无个人信息、任务编号、路径或凭据。将审核过的 PNG 放入 `docs/screenshots/`，在仓库根目录运行 `LC_ALL=C sha256sum docs/screenshots/*.png > docs/screenshots.sha256`，再检查暂存内容。
+
 原创贡献采用 [MIT](LICENSE)。修改上游改编文件时，请保留文件头和上游声明，并说明主要改动。

@@ -4,3 +4,4 @@
 geo/locks/* -text
 geo/maritime/locks/* -text
 LICENSES/* -text
+docs/screenshots/*.png binary

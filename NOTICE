@@ -13,5 +13,8 @@ These two files retain Apache-2.0. Changes implement local FP32 execution,
 checkpoint verification and CPU-only tiled inference. See the file headers,
 LICENSES/Apache-2.0.txt and LICENSES/NVIDIA-NOTICE.txt.
 
+The README shows local retrieval and vessel review reports.
+Contains modified Copernicus Sentinel data (2026).
+
 External projects, weights and datasets are subject to their own terms.
 See THIRD_PARTY.md for provenance and scope.
