@@ -1,61 +1,79 @@
 # GeoNeMo AMD CPU
 
-[中文首页](README.md) · [Architecture and source map](docs/architecture.md) · [Setup](docs/setup.md) · [Validation data](validation/ryzen-ai-max-395.json)
+[中文](README.md) · [Setup](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
 
-This independent community project runs two [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/) workloads on an x86_64 CPU. It was tested on an AMD Ryzen AI Max+ 395 with 128 GB of unified memory and Ubuntu 24.04.5. The GPU is available to other applications. No ROCm, NVIDIA GPU, local LLM or Docker daemon is required for these paths.
+Run two [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81) examples on an x86-64 CPU. **Clay** retrieves similar patches from five Sentinel-2 scenes. **Maritime** detects vessel candidates in Sentinel-1 radar or Sentinel-2 optical imagery.
 
-| Component | Reused upstream | Local implementation |
-|---|---|---|
-| Sentinel-2 L2A | SAFE metadata and the Clay v1.5 encoder | Windowed JPEG2000 reads with GDAL/Rasterio, pyproj coordinates, NumPy radiometry and resampling, FP32 PyTorch CPU execution |
-| Similar chips | GeoNeMo retrieval contracts, dataset CLI and Milvus | PyArrow snapshot, offline FAISS exact L2 check, online CPU FLAT configuration |
-| Toolkit | REST, MCP, Skills, Catalog, GKB, database migrations, optional reference Console | Private PostgreSQL/PostGIS installation, user services, loopback namespaces and acceptance checks |
-| Optional Maritime | Vessel controller, sensors, worker contracts, store, REST and MCP | Local subprocess jobs and CPU adaptations of the S1 CircleNet and S2 AllenAI model paths |
+We tested both on an AMD Ryzen AI Max+ 395 with 128 GB of unified memory. The CPU handles image processing and inference, leaving the integrated GPU available for a local language model. Existing clients can use GeoNeMo's REST, MCP, geographic knowledge base (GKB) and reference Console.
 
-## Quick start
+## Find similar harbor images
 
-Run as a regular user in a short directory path. The first check only needs Python 3.12 and Bash. The CPU producer also needs Git, curl, flock, sha256sum, a filesystem supporting hard links, software packages and about 8.17 GB of source imagery and weights.
+The sample covers the ports of Los Angeles and Long Beach. Clay v1.5 encodes 910 patches of 128 × 128 pixels each. FAISS runs the exact nearest-neighbor search on the CPU and returns 14 matches for a reference patch. See [how the CPU adapters handle cuGeo and cuVS operations](docs/architecture.md#cuda-相关操作如何在-cpu-上运行).
+
+Use a regular account on Ubuntu 24.04 x86-64 with Python 3.12, Bash, Git, curl, flock and sha256sum. The first run downloads about 3.01 GB of imagery and 5.16 GB of weights in addition to software packages.
 
 ```bash
+git clone https://github.com/swooshzq1012/geonemo-amd-cpu.git
+cd geonemo-amd-cpu
 bash scripts/check.sh basic
 bash scripts/bootstrap.sh cpu
 bash scripts/check.sh cpu
 bash scripts/produce.sh --full
 ```
 
-Read `local/geo/artifacts/offline.json`. To run the upstream Toolkit, use a systemd user session with bubblewrap, network namespaces and dpkg-deb. Allow extra space for the dependency cache, databases, unpacked OCI layers and any full-scene processing. We recommend 60 GiB free for the full example.
+Stop after `basic` for a source-only check. After a full run, inspect the closest match in `local/geo/artifacts/offline.json`.
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+result = json.loads(Path("local/geo/artifacts/offline.json").read_text())
+hit = result["matches"][0]
+print(hit["date"], hit["chip"], round(hit["score"], 7))
+PY
+```
+
+For `r7296 c9472` on October 4, 2026, the [recorded result](validation/ryzen-ai-max-395.json) was `2026-10-14 r7040 c9472 -0.0355845`. The score is the negative squared Euclidean distance. Values closer to zero indicate more similar patches. The upstream example, FAISS and the local MCP service ranked the same 14 patches in the same order.
+
+## Run the services
+
+The services require a systemd user session, bubblewrap, dpkg-deb and support for both user and network namespaces. Allow about 60 GiB of free space for the full example. The installer uses a private PostgreSQL database and unpacks Milvus locally.
 
 ```bash
 python3 -B geoctl.py doctor
 bash scripts/bootstrap.sh services
 bash scripts/check.sh services
-# Optional upstream web UI
+# Optional reference Console
 bash scripts/bootstrap.sh console
 python3 -B geoctl.py init
 python3 -B geoctl.py verify --full
 python3 -B geoctl.py links
 ```
 
-The local API listens at `127.0.0.1:18102/v1`, the read-only MCP endpoint at `127.0.0.1:18202/mcp` and the optional Console at `127.0.0.1:13101`. REST authentication is disabled in this development profile. Keep it on a trusted single-user machine. Use `python3 -B geoctl.py stop` and `python3 -B geoctl.py start` to manage it.
+REST listens at `127.0.0.1:18102/v1`, read-only MCP at `127.0.0.1:18202/mcp` and the optional Console at `127.0.0.1:13101`. Keep these services on loopback. This development profile disables REST authentication. The sample's 910 vectors use Milvus CPU FLAT. The upstream configuration switches to AISAQ at 1,024 rows. This threshold counts vectors, independently of their 1,024 dimensions.
 
-The optional Maritime check fetches more data and two additional models. Start with an initialized Toolkit.
+## Detect vessels
+
+Maritime needs full SAFE products and separate model weights. Run these commands after initializing the services. The last two commands restore the default profile and stop the platform.
 
 ```bash
 python3 -B maritimectl.py prepare
+python3 -B maritimectl.py check
 bash scripts/check.sh maritime
 python3 -B maritimectl.py pixels
 bash scripts/check.sh s1-tile
 python3 -B maritimectl.py offline s2-20261024
 python3 -B maritimectl.py enable
 python3 -B maritimectl.py run s2-20261024
-python3 -B scripts/collect_validation.py --maritime
 python3 -B maritimectl.py disable
 python3 -B geoctl.py stop
 ```
 
-## Scope and results
+The offline and MCP runs each returned 304 vessel candidates for the same Sentinel-2 scene. See the [Maritime results](docs/validation.md) for timings and the companion [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps) for the full radar run, image overlays and Pi integration.
 
-With pinned, cached inputs we regenerated 910 normalized 1,024-dimensional vectors from five Sentinel-2 scenes. The first 14 matches were identical in order across the upstream tour, FAISS and HTTP MCP. Maximum online/offline score difference was 3.82 × 10⁻⁹. The CPU FLAT path here covers fewer than 1,024 rows under the selected upstream configuration generator. Larger releases require separate index work.
+## Help and license
 
-Two independent runs on one complete Sentinel-2 scene each returned 304 vessel candidates. We ran one calibrated Sentinel-1 tile through CircleNet. These checks do not measure detection accuracy or prove CUDA equivalence. All 12 required service probes passed. The upstream aggregate status remained `degraded` because the optional Phoenix service was absent. External downloads from a completely empty cache were not tested.
+This is a community project. For installation questions, open an [issue](https://github.com/swooshzq1012/geonemo-amd-cpu/issues) with the command, OS version and a redacted error. See [security](SECURITY.md) and [contributing](CONTRIBUTING.md) for details.
 
-Original contributions use [MIT](LICENSE). The two modified NVIDIA model adapters retain [Apache-2.0](LICENSES/Apache-2.0.txt). See [NOTICE](NOTICE) and [third-party sources](THIRD_PARTY.md). Source checkouts, datasets, model files, databases and credentials are excluded from this repository.
+Original contributions use [MIT](LICENSE). The two modified NVIDIA inference files retain [Apache-2.0](LICENSES/Apache-2.0.txt). See [NOTICE](NOTICE) and [third-party sources](THIRD_PARTY.md).
