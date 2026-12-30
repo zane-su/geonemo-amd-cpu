@@ -1,0 +1,5 @@
+# Source snapshots used by this release. The Python runtime also guards these revisions.
+REV=d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81
+CLAY_REV=f14e698f3c237cabf8d28dec669a362d66625381
+WEIGHT_REV=70200ebcccdf67bf2a0cb9984c77ddee26c10ed2
+WEIGHT_SHA=21432069250b9b3f9a65ffd0071c5ad56b793247285ab0604edf7f531d4798d0

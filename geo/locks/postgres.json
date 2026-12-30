@@ -1,0 +1,320 @@
+[
+  {
+    "package": "gdal-data",
+    "file": "pool/universe/g/gdal/gdal-data_3.8.4+dfsg-3ubuntu3_all.deb",
+    "size": 261442,
+    "sha256": "416e34cc440f06e84747ddf797e2a8f6a850d96389c78ece5e221d9846420a3f"
+  },
+  {
+    "package": "gdal-plugins",
+    "file": "pool/universe/g/gdal/gdal-plugins_3.8.4+dfsg-3ubuntu3_amd64.deb",
+    "size": 24804,
+    "sha256": "266d74a9ae7620e3d9abed204d58fd9d4bef86af58d97f8fd6a3d59b93e2daf0"
+  },
+  {
+    "package": "libaec0",
+    "file": "pool/universe/liba/libaec/libaec0_1.1.2-1build1_amd64.deb",
+    "size": 22918,
+    "sha256": "c045fd79f37e38e69520172137700cee2dd2be72fa2ce5698a3a835809bfd2e0"
+  },
+  {
+    "package": "libarmadillo12",
+    "file": "pool/universe/a/armadillo/libarmadillo12_12.6.7+dfsg-1build2_amd64.deb",
+    "size": 105918,
+    "sha256": "fa5d9106268cf8ef3a513764252baa9c1f413a5b104a813be46a5a094efd4577"
+  },
+  {
+    "package": "libarpack2t64",
+    "file": "pool/universe/a/arpack/libarpack2t64_3.9.1-1.1build2_amd64.deb",
+    "size": 105512,
+    "sha256": "b9d203dd5fbbd8ce353c9ac366d02fe029f4e59d9e29554d8f63ef5674d62519"
+  },
+  {
+    "package": "libblas3",
+    "file": "pool/main/l/lapack/libblas3_3.12.0-3build1.1_amd64.deb",
+    "size": 237978,
+    "sha256": "1b0ef0ad0893ff77bf7d5ab75723771788e16137ea1efde557dbac7b7b83a758"
+  },
+  {
+    "package": "libblosc1",
+    "file": "pool/universe/c/c-blosc/libblosc1_1.21.5+ds-1build1_amd64.deb",
+    "size": 36248,
+    "sha256": "b88202d54ada996226e5779717b886589134cfc53db5cd982c8cfcc0eabbf1c9"
+  },
+  {
+    "package": "libboost-serialization1.83.0",
+    "file": "pool/main/b/boost1.83/libboost-serialization1.83.0_1.83.0-2.1ubuntu3.3_amd64.deb",
+    "size": 341720,
+    "sha256": "5a6502676bce20f1895acfb607d68a18f6e87aaba9d18f9b213a44a833d1de58"
+  },
+  {
+    "package": "libcfitsio10t64",
+    "file": "pool/universe/c/cfitsio/libcfitsio10t64_4.3.1-1.1build2_amd64.deb",
+    "size": 527630,
+    "sha256": "2ff680293eebb0977554f126ee62910c7caf172abcab7d7e7e51e37a5e4b1654"
+  },
+  {
+    "package": "libcommon-sense-perl",
+    "file": "pool/main/libc/libcommon-sense-perl/libcommon-sense-perl_3.75-3build3_amd64.deb",
+    "size": 20430,
+    "sha256": "bd02c616357cd9e47f4e7a077ec96387b91f3b840dfd9be8c02efcfbe5882655"
+  },
+  {
+    "package": "libfreexl1",
+    "file": "pool/universe/f/freexl/libfreexl1_2.0.0-1build2_amd64.deb",
+    "size": 41708,
+    "sha256": "11a7d74c54fbef3dc2b8a87f36850f678958e4496f820ac0e56e57aff7d38a84"
+  },
+  {
+    "package": "libfyba0t64",
+    "file": "pool/universe/f/fyba/libfyba0t64_4.1.1-11build1_amd64.deb",
+    "size": 119016,
+    "sha256": "82bfd63bf3fc5849f1dc10ea3cc8b03bc677dd8201eaa76c1c8f4163009a67ec"
+  },
+  {
+    "package": "libgdal34t64",
+    "file": "pool/universe/g/gdal/libgdal34t64_3.8.4+dfsg-3ubuntu3_amd64.deb",
+    "size": 8346038,
+    "sha256": "febc53aa73c8f0e9234ecbefb0f2bd93d7fa34aee8c7dde65fbc2405ac1a90de"
+  },
+  {
+    "package": "libgeos-c1t64",
+    "file": "pool/universe/g/geos/libgeos-c1t64_3.12.1-3build1_amd64.deb",
+    "size": 94532,
+    "sha256": "a44761e42d8434c6140759629739148f2d6dd34de74af809404fd9becbba3b1d"
+  },
+  {
+    "package": "libgeos3.12.1t64",
+    "file": "pool/universe/g/geos/libgeos3.12.1t64_3.12.1-3build1_amd64.deb",
+    "size": 849210,
+    "sha256": "3040bab330cb02bfad385b47a448d4c4165669a928fbe19921548d33112350d7"
+  },
+  {
+    "package": "libgeotiff5",
+    "file": "pool/universe/libg/libgeotiff/libgeotiff5_1.7.1-5build1_amd64.deb",
+    "size": 62882,
+    "sha256": "7823e460621a925c08a38b5b68940d8b60eb7ca70cab7eb2da81e1168f1bda77"
+  },
+  {
+    "package": "libgfortran5",
+    "file": "pool/main/g/gcc-14/libgfortran5_14.2.0-4ubuntu2~24.04.2_amd64.deb",
+    "size": 916304,
+    "sha256": "97476f3e8e20729471d7593b80b7fc5f080fe574325e738373ff9a1e66f10189"
+  },
+  {
+    "package": "libgmpxx4ldbl",
+    "file": "pool/main/g/gmp/libgmpxx4ldbl_6.3.0+dfsg-2ubuntu6.1_amd64.deb",
+    "size": 9888,
+    "sha256": "6f59344240b6dc139ed23ef236b8aa146e5d25e23aa90e79f814e2e4cc4b5752"
+  },
+  {
+    "package": "libhdf4-0-alt",
+    "file": "pool/universe/libh/libhdf4/libhdf4-0-alt_4.2.16-4build1_amd64.deb",
+    "size": 281792,
+    "sha256": "a71e977335b2e3e196773ce9c1daafc89e677390cf50fbbc762ed6b0ef6ef598"
+  },
+  {
+    "package": "libhdf5-103-1t64",
+    "file": "pool/universe/h/hdf5/libhdf5-103-1t64_1.10.10+repack-3.1ubuntu4_amd64.deb",
+    "size": 1269972,
+    "sha256": "875e7de8aff8e6af3df2ed8b4455f767c3e9b021652a1ee2bd924f76932d22d1"
+  },
+  {
+    "package": "libhdf5-hl-100t64",
+    "file": "pool/universe/h/hdf5/libhdf5-hl-100t64_1.10.10+repack-3.1ubuntu4_amd64.deb",
+    "size": 56016,
+    "sha256": "ff89c6606df070ab1e4adbd9c66c46820acaed39ab61bca5e3ca947feb05fd9d"
+  },
+  {
+    "package": "libjson-xs-perl",
+    "file": "pool/main/libj/libjson-xs-perl/libjson-xs-perl_4.040-0ubuntu0.24.04.1_amd64.deb",
+    "size": 83724,
+    "sha256": "09919da3666cd8d2403632ff858cabaaf36732d10854b9c265db4462e940ec19"
+  },
+  {
+    "package": "libkmlbase1t64",
+    "file": "pool/universe/libk/libkml/libkmlbase1t64_1.3.0-12build1_amd64.deb",
+    "size": 49916,
+    "sha256": "e78b8f18fd506218b0ef62c726be76d6496987f94c09ec2da721a340f90581d0"
+  },
+  {
+    "package": "libkmldom1t64",
+    "file": "pool/universe/libk/libkml/libkmldom1t64_1.3.0-12build1_amd64.deb",
+    "size": 156424,
+    "sha256": "ca362cb220134702357de184ae29e4eb2b6b71e813249e48d39d899b01e06baa"
+  },
+  {
+    "package": "libkmlengine1t64",
+    "file": "pool/universe/libk/libkml/libkmlengine1t64_1.3.0-12build1_amd64.deb",
+    "size": 71372,
+    "sha256": "c31e066a9076692654dce24e407f6e6a4143ecfcc7b2413b3880e81a17c7b9f5"
+  },
+  {
+    "package": "liblapack3",
+    "file": "pool/main/l/lapack/liblapack3_3.12.0-3build1.1_amd64.deb",
+    "size": 2646422,
+    "sha256": "05ced5049d4fd393e0ae6dc71211e7c07ed0c85e8099649d679cf4b5a1aed59b"
+  },
+  {
+    "package": "libllvm17t64",
+    "file": "pool/main/l/llvm-toolchain-17/libllvm17t64_17.0.6-9ubuntu1_amd64.deb",
+    "size": 26162724,
+    "sha256": "1863b5459ca4a6691f5e039e76157f074ee08b48176267642ee4dfea065f5db4"
+  },
+  {
+    "package": "libminizip1t64",
+    "file": "pool/universe/z/zlib/libminizip1t64_1.3.dfsg-3.1ubuntu2.3_amd64.deb",
+    "size": 22196,
+    "sha256": "fa66459d315c8b015121cf52e6b8525f304317c4983a725ed76e0ef0b47f2a07"
+  },
+  {
+    "package": "libmysqlclient21",
+    "file": "pool/main/m/mysql-8.0/libmysqlclient21_8.0.46-0ubuntu0.24.04.6_amd64.deb",
+    "size": 1255690,
+    "sha256": "9e6a51a9c5cfb34301567efcb40822a46cb04d130079ca2382eb815437982caf"
+  },
+  {
+    "package": "libnetcdf19t64",
+    "file": "pool/universe/n/netcdf/libnetcdf19t64_4.9.2-5ubuntu4_amd64.deb",
+    "size": 472848,
+    "sha256": "cd4aa0b558575d7c63b46c865ce71695cf2a036475e706931fcc01390c4e64f9"
+  },
+  {
+    "package": "libodbc2",
+    "file": "pool/main/u/unixodbc/libodbc2_2.3.12-1ubuntu0.24.04.1_amd64.deb",
+    "size": 158090,
+    "sha256": "95eac9d12c9fe50ed3a8a7bc32ffeb22060d41b224be1e960829baa03faa82a8"
+  },
+  {
+    "package": "libodbcinst2",
+    "file": "pool/main/u/unixodbc/libodbcinst2_2.3.12-1ubuntu0.24.04.1_amd64.deb",
+    "size": 30720,
+    "sha256": "020551be53bb04bd7b87b97077432793fe7bce268eca9e4b3a4fc4a3d34345d6"
+  },
+  {
+    "package": "libogdi4.1",
+    "file": "pool/universe/o/ogdi-dfsg/libogdi4.1_4.1.1+ds-3build1_amd64.deb",
+    "size": 225898,
+    "sha256": "7f5764f9f1a5a7031b6a7c9399f53e33973693cfa4977247ce7848951d2ae3df"
+  },
+  {
+    "package": "libpq5",
+    "file": "pool/main/p/postgresql-16/libpq5_16.16-0ubuntu0.24.04.1_amd64.deb",
+    "size": 154610,
+    "sha256": "d6277585db71a9e280b94129cd391df0f983c2dbc970da7c845e8f81e4cd6fe3"
+  },
+  {
+    "package": "libproj25",
+    "file": "pool/universe/p/proj/libproj25_9.4.0-1build2_amd64.deb",
+    "size": 1395736,
+    "sha256": "d98af14c3b9db02e4216437005a36f4ecdf52b2935038f380f63969164216410"
+  },
+  {
+    "package": "libqhull-r8.0",
+    "file": "pool/universe/q/qhull/libqhull-r8.0_2020.2-6build1_amd64.deb",
+    "size": 192772,
+    "sha256": "5b569643ef0cf284ccd7b81cd1bcbce820dd33deb02b1edede5287fd24c53bec"
+  },
+  {
+    "package": "librttopo1",
+    "file": "pool/universe/libr/librttopo/librttopo1_1.1.0-3build2_amd64.deb",
+    "size": 190582,
+    "sha256": "975531819057f598ceaeb6561a9d9dbc48ed2e3b0f64a7d3fa2b81c1c9600a8d"
+  },
+  {
+    "package": "libsfcgal1t64",
+    "file": "pool/universe/s/sfcgal/libsfcgal1t64_1.5.1-3build1_amd64.deb",
+    "size": 2582532,
+    "sha256": "d1b596079f70c3abec403092854d27212bf4441f382adf68338ff955a2fe9bda"
+  },
+  {
+    "package": "libsnappy1v5",
+    "file": "pool/main/s/snappy/libsnappy1v5_1.1.10-1build1_amd64.deb",
+    "size": 28634,
+    "sha256": "c44dfa3b8be7c2873efb770890cb282a36a7e59b3b1900cb50d99f92e6be2da5"
+  },
+  {
+    "package": "libspatialite8t64",
+    "file": "pool/universe/s/spatialite/libspatialite8t64_5.1.0-3build1_amd64.deb",
+    "size": 1918564,
+    "sha256": "58ad79e7e81a49aed70e565c78ba348d0004df01917e9ffd78cf402605cd32e7"
+  },
+  {
+    "package": "libsuperlu6",
+    "file": "pool/universe/s/superlu/libsuperlu6_6.0.1+dfsg1-1build1_amd64.deb",
+    "size": 179964,
+    "sha256": "f4aa8ba3ccbac5595c5e901e1ec1d07f67f792937990247333bbc64f79b049cb"
+  },
+  {
+    "package": "libsz2",
+    "file": "pool/universe/liba/libaec/libsz2_1.1.2-1build1_amd64.deb",
+    "size": 5476,
+    "sha256": "d442719f0f7597886df1d87fb4978f15941c468a452bba7f85fd7b2d93f1400f"
+  },
+  {
+    "package": "libtypes-serialiser-perl",
+    "file": "pool/main/libt/libtypes-serialiser-perl/libtypes-serialiser-perl_1.01-1_all.deb",
+    "size": 11552,
+    "sha256": "9a3ac11319c9cd681f901673716734252b5d8471af859bf41752065d2f1cd42f"
+  },
+  {
+    "package": "liburiparser1",
+    "file": "pool/universe/u/uriparser/liburiparser1_0.9.7+dfsg-2build1_amd64.deb",
+    "size": 35816,
+    "sha256": "cfbe2c305bacb90c0709a989e997cb2a1a362eebde9dc22b95c254bfa9297c57"
+  },
+  {
+    "package": "libxerces-c3.2t64",
+    "file": "pool/universe/x/xerces-c/libxerces-c3.2t64_3.2.4+debian-1.2ubuntu2_amd64.deb",
+    "size": 919492,
+    "sha256": "ad067537a0589df229f4ed4122d781f3e869121cef38062e3b271f4b7dd8a7b4"
+  },
+  {
+    "package": "mysql-common",
+    "file": "pool/main/m/mysql-defaults/mysql-common_5.8+1.1.0build1_all.deb",
+    "size": 6746,
+    "sha256": "2a9ed286f4a78849bb0231b11a9ababf8c8694667caf986cd2563a6b67f939bc"
+  },
+  {
+    "package": "postgresql-16",
+    "file": "pool/main/p/postgresql-16/postgresql-16_16.16-0ubuntu0.24.04.1_amd64.deb",
+    "size": 15677940,
+    "sha256": "bf1f4e1f6b755ce4da092cfb0abe4ff997d3e72083f8232b6eaa1e20b1ad792c"
+  },
+  {
+    "package": "postgresql-16-postgis-3",
+    "file": "pool/universe/p/postgis/postgresql-16-postgis-3_3.4.2+dfsg-1ubuntu3.1_amd64.deb",
+    "size": 3885738,
+    "sha256": "8c8b6dc71c38f09e7abeba2d4fd6612ae076b962f32f23e2dc1113fdd4e8d37b"
+  },
+  {
+    "package": "postgresql-16-postgis-3-scripts",
+    "file": "pool/universe/p/postgis/postgresql-16-postgis-3-scripts_3.4.2+dfsg-1ubuntu3.1_all.deb",
+    "size": 997804,
+    "sha256": "48f1a488959ccbf4d347b1bea0934482d7a4abc1c938d07ced2e91b7c697aafd"
+  },
+  {
+    "package": "postgresql-client-16",
+    "file": "pool/main/p/postgresql-16/postgresql-client-16_16.16-0ubuntu0.24.04.1_amd64.deb",
+    "size": 1303328,
+    "sha256": "035f46ef7c74e717ee1136f6483640ddd7295b516086d5c1df9bf5f840044587"
+  },
+  {
+    "package": "proj-bin",
+    "file": "pool/universe/p/proj/proj-bin_9.4.0-1build2_amd64.deb",
+    "size": 163914,
+    "sha256": "c4d198319d6430802380214ee75bf8762f0b316e6dc642912cd621707e2cbba5"
+  },
+  {
+    "package": "proj-data",
+    "file": "pool/universe/p/proj/proj-data_9.4.0-1build2_all.deb",
+    "size": 7885446,
+    "sha256": "ea98bac78c370af5658893d6db003838e73543bec894d6d6b48047291963f213"
+  },
+  {
+    "package": "unixodbc-common",
+    "file": "pool/main/u/unixodbc/unixodbc-common_2.3.12-1ubuntu0.24.04.1_all.deb",
+    "size": 8806,
+    "sha256": "139381c20139e28e9776c4cc519c23fd019f51e8a84f6a3f1c0b708a722dfb5f"
+  }
+]

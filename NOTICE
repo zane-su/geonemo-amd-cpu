@@ -1,0 +1,17 @@
+GeoNeMo AMD CPU
+Copyright (c) 2026 GeoNeMo AMD CPU contributors
+
+Independent community project. NVIDIA and AMD have not endorsed this work.
+The MIT license in LICENSE applies to original contributions only.
+
+geo/maritime/s1.py and geo/maritime/s2.py contain modifications of NVIDIA
+GeoNeMo (d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81), respectively
+packs/maritime/vessel_detection/runtime_inference.py and
+packs/maritime/vessel_detection/runtime_s2_model.py.
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+These two files retain Apache-2.0. Changes implement local FP32 execution,
+checkpoint verification and CPU-only tiled inference. See the file headers,
+LICENSES/Apache-2.0.txt and LICENSES/NVIDIA-NOTICE.txt.
+
+External projects, weights and datasets are subject to their own terms.
+See THIRD_PARTY.md for provenance and scope.

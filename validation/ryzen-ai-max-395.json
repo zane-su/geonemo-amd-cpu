@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "verified_utc_date": "2026-12-30",
+  "upstream": "d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81",
+  "host": {
+    "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "os": "Ubuntu 24.04.5 LTS",
+    "python": "3.12.3"
+  },
+  "raster": {
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2",
+    "members": 90,
+    "bytes": 3007251776,
+    "chips_by_date": {
+      "2026-10-04": 182,
+      "2026-10-09": 182,
+      "2026-10-14": 182,
+      "2026-10-19": 182,
+      "2026-10-24": 182
+    },
+    "gdal_comparisons": 30,
+    "max_abs_gdal_delta": 0.0
+  },
+  "clay": {
+    "torch": "2.14.1+cpu",
+    "device": "cpu",
+    "cuda": null,
+    "hip": null,
+    "batch": 8,
+    "threads": 8,
+    "load_sec": 5.54,
+    "compute_sec": 187.204,
+    "total_wall_sec": 196.358,
+    "single_vs_batch_max_abs": 0.0,
+    "dim": 1024,
+    "max_norm_error": 1.438815362408974e-07,
+    "npy_sha256": {
+      "2026-10-04": "a6605c0e8172d0649e6b46e92aa493cb543332f52b74c4932cfaa1c9858c04eb",
+      "2026-10-09": "b20ab195028055405a49857efd1ea52e721169f5afaff30e0540f8bf5013b0ec",
+      "2026-10-14": "b94b44f263318a22ef735c8c41d956a774a0b1764bebd3b06f6ae40f71158f15",
+      "2026-10-19": "1268683b0de50b0d55b1a64b3f5d49f3b0568441d7fbf8eebcbb6fabf4075de1",
+      "2026-10-24": "af76bbd8428fddcfef438efeadfc699981c77bab2c1db5929eac7364538c818e"
+    }
+  },
+  "table": {
+    "producer_revision": "sha256:80096afee31979a3e42b4ec81caada2369b7a85fe2e8ddd07b7b837d1bc1b4f7",
+    "pyarrow": "26.0.0"
+  },
+  "offline": {
+    "index": "FAISS IndexFlatL2",
+    "faiss": "1.16.1",
+    "rows": 910,
+    "max_abs_float64": 2.538762531312244e-07,
+    "next_gap": 0.004485331475734711,
+    "by_date": {
+      "2026-10-04": 3,
+      "2026-10-09": 0,
+      "2026-10-14": 2,
+      "2026-10-19": 4,
+      "2026-10-24": 5
+    },
+    "query": {
+      "date": "2026-10-04",
+      "chip": "r7296 c9472"
+    },
+    "matches": [
+      {
+        "rank": 1,
+        "date": "2026-10-14",
+        "chip": "r7040 c9472",
+        "score": -0.03558448329567909
+      },
+      {
+        "rank": 2,
+        "date": "2026-10-24",
+        "chip": "r7296 c9344",
+        "score": -0.059722162783145905
+      },
+      {
+        "rank": 3,
+        "date": "2026-10-14",
+        "chip": "r7040 c9344",
+        "score": -0.061376266181468964
+      },
+      {
+        "rank": 4,
+        "date": "2026-10-19",
+        "chip": "r6912 c9216",
+        "score": -0.06472280621528625
+      },
+      {
+        "rank": 5,
+        "date": "2026-10-24",
+        "chip": "r6912 c9216",
+        "score": -0.08573216944932938
+      },
+      {
+        "rank": 6,
+        "date": "2026-10-19",
+        "chip": "r7168 c9344",
+        "score": -0.09270015358924866
+      },
+      {
+        "rank": 7,
+        "date": "2026-10-24",
+        "chip": "r7168 c9472",
+        "score": -0.09354928135871887
+      },
+      {
+        "rank": 8,
+        "date": "2026-10-19",
+        "chip": "r7424 c9472",
+        "score": -0.09464628994464874
+      },
+      {
+        "rank": 9,
+        "date": "2026-10-19",
+        "chip": "r7296 c9344",
+        "score": -0.09993194043636322
+      },
+      {
+        "rank": 10,
+        "date": "2026-10-04",
+        "chip": "r6656 c9344",
+        "score": -0.10118640214204788
+      },
+      {
+        "rank": 11,
+        "date": "2026-10-04",
+        "chip": "r7168 c9344",
+        "score": -0.10264529287815094
+      },
+      {
+        "rank": 12,
+        "date": "2026-10-24",
+        "chip": "r7168 c9344",
+        "score": -0.10440993309020996
+      },
+      {
+        "rank": 13,
+        "date": "2026-10-24",
+        "chip": "r7296 c9472",
+        "score": -0.10558267682790756
+      },
+      {
+        "rank": 14,
+        "date": "2026-10-04",
+        "chip": "r7040 c8576",
+        "score": -0.1132306382060051
+      }
+    ]
+  },
+  "online": {
+    "fragments": 15,
+    "vectors": 910,
+    "state": "ready",
+    "index_type": "FLAT",
+    "top14": true,
+    "max_abs_score": 3.8185310330396405e-09,
+    "empty_results": true,
+    "references": {
+      "tour": 15,
+      "cloud": 2
+    },
+    "scope": {
+      "committed": true,
+      "duplicate": true,
+      "write_denied": true
+    },
+    "health": {
+      "http": 200,
+      "ready": true,
+      "status": "degraded",
+      "ready_checks": [
+        "catalog-postgres",
+        "embedding-retrieval",
+        "geonemo-services-api",
+        "gkb-maintenance",
+        "gkb-postgres",
+        "gkb-projection-worker",
+        "gkb-writer-set",
+        "health-monitor",
+        "retrieval-worker",
+        "services-mcp",
+        "telemetry-postgres",
+        "telemetry-retention"
+      ],
+      "failed_checks": [
+        "phoenix"
+      ]
+    }
+  },
+  "maritime": {
+    "ready_checks": [
+      "vessel-controller",
+      "vessel-cpu-s1",
+      "vessel-cpu-s2",
+      "vessel-tools-postgres"
+    ],
+    "s1_tile": {
+      "record": "s1-20261020",
+      "shape": [
+        2048,
+        2048,
+        2
+      ],
+      "tile_origin_rc": [
+        7680,
+        12288
+      ],
+      "strict_state_entries": 1016,
+      "device": "cpu",
+      "dtype": "float32",
+      "finite_output_maps": 5,
+      "full_scene": false
+    },
+    "s2_pixel_comparison": {
+      "equal": true,
+      "crop_counts": [
+        4,
+        1,
+        1
+      ]
+    },
+    "s2": {
+      "record": "s2-20261024",
+      "count": 304,
+      "pages": 2,
+      "worker_matches": true,
+      "rest_matches_mcp": true,
+      "idempotent": true,
+      "all_ids_unique": true,
+      "offline_identical": true
+    },
+    "s2_offline": {
+      "device": "cpu",
+      "dtype": "float32",
+      "pytorch": "2.14.1+cpu",
+      "threads": 8,
+      "elapsed_seconds": 360.97,
+      "peak_rss_kib": 7716672,
+      "crops": 576,
+      "width": 10980,
+      "height": 10980,
+      "proposals_before_seam": 376,
+      "proposals_after_seam": 304
+    },
+    "s2_service": {
+      "device": "cpu",
+      "dtype": "float32",
+      "pytorch": "2.14.1+cpu",
+      "threads": 8,
+      "elapsed_seconds": 367.082,
+      "peak_rss_kib": 7764804,
+      "crops": 576,
+      "width": 10980,
+      "height": 10980,
+      "proposals_before_seam": 376,
+      "proposals_after_seam": 304
+    }
+  }
+}
