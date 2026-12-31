@@ -1,19 +1,21 @@
-# 本地服务安全说明
+# Security for local services
 
-默认配置适合单用户 Linux 工作站。服务监听 `127.0.0.1`，REST 使用 `AUTH_ENABLED=0`，同机其他进程也能访问。请保留回环监听。跨主机访问需另行配置身份认证和访问控制。
+**English** | [简体中文](docs/zh-CN/SECURITY.md)
 
-## 接口权限
+The default configuration targets a single-user Linux workstation. Services bind to `127.0.0.1`, and REST runs with `AUTH_ENABLED=0`. Other processes on the same host can reach these endpoints. Keep the loopback bindings and configure authentication and access controls separately before allowing access from other hosts.
 
-HTTP MCP 只开放八个查询工具。GKB 写入和 Maritime 检测各用独立的本机 stdio 入口。客户端中的 `Bearer local` 是开发环境的占位值。REST 接口和 MCP 的权限配置相互独立。
+## Interface permissions
 
-## 运行文件
+HTTP MCP exposes eight query tools. GKB writes and Maritime detection each have a separate local stdio entry point. The client uses `Bearer local` as a development placeholder. REST and MCP have independent permission settings.
 
-- 安装器和服务使用普通用户。PostgreSQL 通过 Unix 套接字连接。初始化时生成的数据库密码与 MCP 委派密钥位于 `local/geo/private/`。
-- 分享问题时保留必要的错误信息，移除凭据、代理地址和个人路径。进程环境、完整日志、浏览器存储与数据库备份可能包含敏感信息。
-- 使用[来源清单](THIRD_PARTY.md)核对模型和软件包版本。安装器会校验指定文件的摘要，部分 Maritime 依赖按版本固定。
+## Local files and credentials
 
-## 报告问题
+- Run the installer and services as a regular user. PostgreSQL uses a Unix socket. Initialization creates the database password and MCP delegation key under `local/geo/private/`.
+- When sharing an error, keep the relevant diagnostics and remove credentials, proxy addresses and personal paths. Process environments, full logs, browser storage and database backups can contain private information.
+- Check model and package versions against the [source inventory](THIRD_PARTY.md). The installer verifies checksums for selected files. Some Maritime dependencies use version pins.
 
-请通过私密渠道向维护者提供受影响版本、复现步骤、影响范围和脱敏后的错误信息。如果还没有私密联系方式，可先在 Issues 中仅请求联系，不公开漏洞细节或数据。
+## Reporting a vulnerability
 
-[安装和排查](docs/setup.md) · [第三方来源](THIRD_PARTY.md)
+Contact the maintainer privately with the affected version, steps to reproduce, impact and redacted error messages. If you have no private contact channel, open an issue asking how to reach the maintainer. Keep vulnerability details and data private.
+
+[Installation and troubleshooting](docs/setup.md) · [Third-party sources](THIRD_PARTY.md)

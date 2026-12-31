@@ -1,32 +1,34 @@
-# 贡献指南
+# Contributing to GeoNeMo AMD CPU
 
-欢迎提交可复现的 CPU 适配和测试。处理性能或数值问题时，最有用的材料是一个小输入、对应的上游实现，以及两边输出的差别。
+**English** | [简体中文](docs/zh-CN/CONTRIBUTING.md)
 
-## 选择项目
+We welcome reproducible CPU implementations and tests. A small input, a link to the corresponding upstream implementation and a comparison of both outputs are especially helpful for performance or numerical issues.
 
-- 影像读取、Clay 编码、向量检索、平台服务和 Maritime 执行器在这里维护。
-- 新模型、样本质量、Pi 和任务页面请提交到 [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps)。
-- 报告问题请用 [Issues](https://github.com/zane-su/geonemo-amd-cpu/issues)。涉及密钥、用户数据或权限的问题请先看[安全说明](SECURITY.md)。
+## Where to contribute
 
-## 测试改动
+- This repository covers image I/O, Clay encoding, vector search, platform services and the Maritime worker.
+- For new models, sample quality, Pi and the task center, use [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps).
+- Report bugs in [Issues](https://github.com/zane-su/geonemo-amd-cpu/issues). For incidents involving credentials, user data or permissions, read the [security guide](SECURITY.md) first.
+
+## Test your changes
 
 ```bash
 bash scripts/check.sh basic
-# 装好对应组件后，选择受影响的测试
+# After installing the relevant components, run the affected suites.
 bash scripts/check.sh cpu
 bash scripts/check.sh services
 bash scripts/check.sh maritime
 ```
 
-实景测试和资源需求见[安装指南](docs/setup.md)。已安装 Ruff 时，可按 [ruff.toml](ruff.toml) 运行 `ruff check .` 和 `ruff format --check .`。
+See [installation](docs/setup.md) for resource requirements and tests on real imagery. If you have Ruff installed, run `ruff check .` and `ruff format --check .` with the repository's [configuration](ruff.toml).
 
-## 提交前
+## Before submitting
 
-1. 在变更说明中列出涉及的上游模块、CPU 库、输入、预期结果和实测值。改动检测器时，注明测了预处理、单个切块还是整景。
-2. 升级依赖时，更新来源、版本、文件长度和摘要。改动编码或分片程序时，在独立目录重新生成数据。栅格处理应保留独立参照，检索同时比较排名和分数。
-3. 同步更新[架构](docs/architecture.md)、[测试记录](docs/validation.md)与[组件来源](THIRD_PARTY.md)。运行 `git diff --cached --check` 和 `python3 -B scripts/check_release.py` 核对暂存文件。
-4. 检查提交范围。模型、原始影像、数据库、网络配置和凭据留在本机，`local/` 和 `geonemo/` 已列入忽略清单。
+1. Describe the upstream modules, CPU libraries, inputs, expected results and observed values. For detector changes, state whether you tested preprocessing, a single tile or a full scene.
+2. When upgrading dependencies, update the source, version, file size and checksum. Regenerate data in a separate directory after changes to encoding or sharding. Keep an independent raster reference and compare both ranks and scores for retrieval.
+3. Update the [architecture](docs/architecture.md), [test results](docs/validation.md) and [third-party inventory](THIRD_PARTY.md) together. Check the staged files with `git diff --cached --check` and `python3 -B scripts/check_release.py`.
+4. Review the files you are about to commit. Keep models, raw imagery, databases, network settings and credentials local. Git ignores `local/` and `geonemo/`.
 
-更新 README 截图时，先检查画面中有无个人信息、任务编号、路径或凭据。将审核过的 PNG 放入 `docs/screenshots/`，在仓库根目录运行 `LC_ALL=C sha256sum docs/screenshots/*.png > docs/screenshots.sha256`，再检查暂存内容。
+Before updating a README screenshot, check for personal information, job IDs, paths and credentials. Place reviewed PNG files in `docs/screenshots/`. From the repository root, run `LC_ALL=C sha256sum docs/screenshots/*.png > docs/screenshots.sha256`, then review the staged changes.
 
-原创贡献采用 [MIT](LICENSE)。修改上游改编文件时，请保留文件头和上游声明，并说明主要改动。
+Original contributions use the [MIT License](LICENSE). Preserve headers and upstream notices in adapted files and describe the main changes.

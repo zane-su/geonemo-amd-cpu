@@ -1,30 +1,32 @@
-# 安装与运行
+# Install and run GeoNeMo on AMD CPUs
 
-[首页](../README.zh-CN.md) · [架构](architecture.md) · [测试结果](validation.md) · [安全说明](../SECURITY.md)
+**English** | [简体中文](zh-CN/setup.md)
 
-从仓库根目录运行命令。脚本在 `geonemo/` 检出 NVIDIA 源码，把依赖、数据和日志放在 `local/geo/`。两个目录都在 Git 忽略列表中。请使用普通用户和默认启用断言的 Python，入口会检查这两项。
+[Home](../README.md) · [Quick start](../README.md#quick-start) · [Architecture](architecture.md) · [Test results](validation.md) · [Security](../SECURITY.md)
 
-| 要做的事 | 步骤 | 环境 |
+Run the commands from the repository root as a regular user. Keep Python assertions enabled. The entry points check both conditions. The scripts check out the NVIDIA source in `geonemo/` and store dependencies, data and logs in `local/geo/`. Git ignores both directories.
+
+| Goal | Steps | Requirements |
 |---|---|---|
-| 检查源码 | 0 | Python 3.12、Bash |
-| 在本机找相似切片 | 0 至 1 | Ubuntu 24.04 x86_64、系统 Python 3.12、Git、curl、flock、sha256sum |
-| 用 REST 或 MCP 检索 | 0 至 2 | 再准备 systemd 用户会话、bubblewrap、dpkg-deb、用户和网络命名空间 |
-| 在网页中查看结果 | 第 2 步中的可选 Console | tar、xz。安装器会准备 Node |
-| 跑整景船舶检测 | 第 3 步 | 离线检测需要 `services` 环境。通过 MCP 提交时还需完成第 2 步初始化 |
+| Check the source tree | 0 | Python 3.12 and Bash |
+| Search for similar patches offline | 0–1 | Ubuntu 24.04 x86_64, system Python 3.12, Git, curl, flock and sha256sum |
+| Search over REST or MCP | 0–2 | Also requires a systemd user session, bubblewrap, dpkg-deb, and support for user and network namespaces |
+| Browse results in the reference Console | Optional build in step 2 | tar and xz. The installer provides Node.js |
+| Run vessel detection on a full scene | 3 | Offline detection uses the `services` environment. MCP jobs also need the initialized services from step 2 |
 
-选一个支持硬链接和 Unix 套接字的短路径，例如 `~/src/geonemo-amd-cpu`。测试机使用 Ryzen AI Max+ 395、128 GB 统一内存和 Python 3.12.3。测试时 `local/geo/` 约占 34 GiB。考虑到构建、缓存和整景临时文件，建议预留 60 GiB。
+Choose a short path such as `~/src/geonemo-amd-cpu` on a filesystem that supports hard links and Unix sockets. On our Ryzen AI Max+ 395 workstation with 128 GB of unified memory and Python 3.12.3, `local/geo/` occupied about 34 GiB. Allow 60 GiB for builds, caches and temporary files from full scenes.
 
-## 配套版本
+## Compatible versions
 
-| 基础平台 | 扩展与任务中心 | NVIDIA GeoNeMo |
+| CPU platform | Extensions and task center | NVIDIA GeoNeMo |
 |---|---|---|
 | [`geonemo-amd-cpu v0.1.0`](https://github.com/zane-su/geonemo-amd-cpu/tree/v0.1.0) | [`geonemo-extensions-apps v0.1.0`](https://github.com/zane-su/geonemo-extensions-apps/tree/v0.1.0) | [`d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81) |
 
-只做 CPU 检索和船舶检测时，安装基础平台即可。
+The CPU platform alone supports image retrieval and vessel detection.
 
-## 0. 检查源码
+## 0. Check the source tree
 
-这三条命令只读取本地文件。
+These commands only read local files.
 
 ```bash
 bash scripts/check.sh basic
@@ -32,9 +34,9 @@ python3 -B geoctl.py --help
 python3 -B maritimectl.py --help
 ```
 
-计划启动服务时，先运行 `python3 -B geoctl.py doctor`。此时几个组件显示 `not installed` 很正常，主要看 systemd 用户会话和回环网络检查能否通过。
+If you plan to run the services, run `python3 -B geoctl.py doctor` now. Some components will still show `not installed`. Check that the systemd user session and loopback network tests pass.
 
-## 1. 生成切片并检索
+## 1. Generate patches and run a search
 
 ```bash
 bash scripts/bootstrap.sh cpu
@@ -43,13 +45,13 @@ bash scripts/produce.sh --smoke
 bash scripts/produce.sh --full
 ```
 
-安装器校验 uv、GeoNeMo 和 Clay 的版本，按 [CPU 依赖清单](../geo/cpu.lock)安装 PyTorch、GDAL、Rasterio 和 FAISS。[下载来源](../THIRD_PARTY.md)列出了代码、权重和影像的固定版本。
+The installer verifies the versions of uv, GeoNeMo and Clay, then installs PyTorch, GDAL, Rasterio and FAISS from the [CPU lockfile](../geo/cpu.lock). The [source inventory](../THIRD_PARTY.md) lists the pinned code, weights and imagery.
 
-- `--smoke` 先检查 16 张切片的编码。它和完整运行共用五景的 90 个输入文件及 Clay 权重，初次下载约 8.17 GB，另计软件依赖。
-- `--full` 是默认模式。它编码 910 张切片，写出 15 个 Parquet 分片，并在 `local/geo/artifacts/offline.json` 中列出排除查询图后的 14 个结果。后续导入 Milvus 需要这一步。
-- 重复运行会复用已有结果。更改影像、模型或编码程序后，请在新工作目录生成一套完整文件，便于对照两次输出。
+- `--smoke` checks the encoder on 16 patches. Both modes use the same 90 input files from five scenes and the same Clay weights. The initial download is about 8.17 GB plus software dependencies.
+- `--full` is the default. It encodes 910 patches, writes 15 Parquet shards and saves the 14 nearest matches, excluding the query itself, in `local/geo/artifacts/offline.json`. Complete this step before importing vectors into Milvus.
+- Subsequent runs reuse existing results. If you change the imagery, model or encoder, generate a complete set in a fresh working directory so you can compare the two runs.
 
-## 2. 启动 GeoNeMo 服务
+## 2. Start GeoNeMo services
 
 ```bash
 bash scripts/bootstrap.sh services
@@ -57,13 +59,13 @@ bash scripts/check.sh services
 python3 -B geoctl.py doctor
 ```
 
-安装器按上游 `uv.lock` 准备 Python 依赖和 Skill，解包 PostgreSQL、PostGIS、umoci 和 Milvus。想用原版 Console 时，在初始化前执行下面这条命令。构建使用 Node 22.22.0 和上游 npm 锁文件。
+The installer uses the upstream `uv.lock` to set up Python dependencies and Skills. It also unpacks PostgreSQL, PostGIS, umoci and Milvus. To use the reference Console, build it before initialization. The build uses Node 22.22.0 and the upstream npm lockfile.
 
 ```bash
 bash scripts/bootstrap.sh console
 ```
 
-`init` 会启动专用数据库，运行上游迁移，导入向量，登记三条开发样例记录，并写入 GKB 示例文档及引用。完成后服务继续运行。
+`init` starts the dedicated databases, applies upstream migrations, imports vectors, registers three development records and writes sample documents and citations to the geographic knowledge base (GKB). The services keep running after initialization.
 
 ```bash
 python3 -B geoctl.py init
@@ -73,17 +75,17 @@ python3 -B geoctl.py links
 curl --fail --silent --show-error http://127.0.0.1:18102/v1/health/ready
 ```
 
-| 服务 | 本机地址 | 用途 |
+| Service | Local address | Purpose |
 |---|---|---|
-| Toolkit | `http://127.0.0.1:18102/v1` | REST、服务发现与健康状态 |
-| HTTP MCP | `http://127.0.0.1:18202/mcp` | `default` 项目的 8 个只读工具。[客户端示例](../geo/live.py) |
-| 参考 Console | `http://127.0.0.1:13101/` | 浏览上游界面和 GKB |
-| PostgreSQL | `local/geo/run/pg/.s.PGSQL.55434` | Unix 套接字。安装器自动生成凭据 |
-| Milvus | 独立回环网络 | 由检索服务访问 |
+| Toolkit | `http://127.0.0.1:18102/v1` | REST API, service discovery and health checks |
+| HTTP MCP | `http://127.0.0.1:18202/mcp` | Eight read-only tools in the `default` project. See the [client example](../geo/live.py) |
+| Reference Console | `http://127.0.0.1:13101/` | Browse the upstream UI and the GKB |
+| PostgreSQL | `local/geo/run/pg/.s.PGSQL.55434` | Unix socket with installer-generated credentials |
+| Milvus | Isolated loopback network | Accessed by the retrieval service |
 
-HTTP MCP 提供 `catalog_list_collections`、`catalog_search`、`catalog_get_record`、`retrieval_list_corpora`、`retrieval_list_artifacts`、`retrieval_contracts`、`retrieval_search` 和 `gkb_get_artifact`。验证程序另用本机 stdio 接口写入报告。REST 在开发配置中关闭了身份认证，请将服务保留在受信任的单用户主机上。
+The HTTP MCP server exposes `catalog_list_collections`, `catalog_search`, `catalog_get_record`, `retrieval_list_corpora`, `retrieval_list_artifacts`, `retrieval_contracts`, `retrieval_search` and `gkb_get_artifact`. The verification script writes reports through a separate local stdio interface. The development profile disables REST authentication. Keep these services on a trusted single-user host.
 
-初始化后用 `stop` 和 `start` 管理服务。新装 Console 后也可以用 `start` 启动。每个用户的服务名和端口固定，同一时间运行一个实例。
+After initialization, use `stop` and `start` to manage the services. The same `start` command picks up a newly installed Console. Each user has fixed service names and ports, so run one instance at a time.
 
 ```bash
 python3 -B geoctl.py stop
@@ -91,11 +93,11 @@ python3 -B geoctl.py start
 python3 -B geoctl.py verify
 ```
 
-## 3. 运行 Maritime 船舶检测
+## 3. Run Maritime vessel detection
 
-### 准备模型和整景数据
+### Prepare the detectors and full scenes
 
-`prepare` 安装两个检测器与报告渲染器，补齐五景 Sentinel-2 的波段，再取一景 Sentinel-1。[产品清单](../geo/maritime/locks/scenes.json)列出了六个记录号。只做离线检测时，可以跳过向量生成和 `init`，先运行 `bash scripts/bootstrap.sh services`。
+`prepare` installs both detectors and the report renderer, downloads the remaining bands for the five Sentinel-2 scenes and fetches one Sentinel-1 scene. The [scene manifest](../geo/maritime/locks/scenes.json) lists all six record IDs. For offline detection alone, run `bash scripts/bootstrap.sh services` first. You can skip vector generation and `init`.
 
 ```bash
 python3 -B maritimectl.py prepare
@@ -106,11 +108,11 @@ bash scripts/check.sh s1-tile
 python3 -B maritimectl.py offline s2-20261024
 ```
 
-`pixels` 用固定版 rslearn 检查 S2 预处理。`s1-tile` 读取雷达 GRD 产品，标定后检查一个双极化切块，需要几 GiB 临时空间。`offline` 执行整景检测。要换成雷达整景，运行 `python3 -B maritimectl.py offline s1-20261020`。
+`pixels` checks Sentinel-2 preprocessing against a pinned version of rslearn. `s1-tile` reads a radar GRD product, calibrates it and checks a single dual-polarization tile. Allow a few GiB of scratch space. `offline` runs the detector on a full scene. To process the radar scene, use `python3 -B maritimectl.py offline s1-20261020`.
 
-### 通过 MCP 提交
+### Submit a job over MCP
 
-先确认第 2 步的服务正在运行。`enable` 会切换本实例的 API 配置，并将六个 SAFE 产品登记到 Catalog。`run` 通过 MCP 提交任务，用 SDK 核对结果。已有同一产品和模型的离线输出时，还会比较两次推理。
+Make sure the services from step 2 are running. `enable` switches this instance to the Maritime API configuration and registers the six SAFE products in the Catalog. `run` submits a job over MCP and checks the result with the SDK. If an offline result exists for the same product and model, it also compares the two runs.
 
 ```bash
 python3 -B maritimectl.py enable
@@ -119,13 +121,13 @@ python3 -B maritimectl.py run s2-20261024
 python3 -B maritimectl.py status s2-20261024
 ```
 
-- 想先提交、稍后查看，可分别运行 `start <记录号>` 和 `watch <记录号>`。
-- 同一产品与 `--trial` 组合会复用任务。`run` 会用相同请求键提交两次，检查返回的任务号是否一致。需要重新计算时追加 `--trial v2`。
-- 连接其他 MCP 客户端时，把 `python3 -B maritimectl.py mcp` 配成 stdio 服务。它提供 Maritime 集合查询、两种传感器的检测、任务状态、结果、取消和报告功能。
+- To submit now and inspect the job later, use `start <record-id>` followed by `watch <record-id>`.
+- The same product and `--trial` value reuse the same job. `run` submits the same request key twice to verify that both calls return the same job ID. Append `--trial v2` to request a fresh run.
+- To use another MCP client, configure `python3 -B maritimectl.py mcp` as a stdio server. It supports collection queries, detection for both sensors, job status, results, cancellation and reports.
 
-### 导出结果与停机
+### Export results and stop services
 
-执行过 `verify --full` 和上述船舶检查后，可以导出测试摘要。仅验证基础服务时省略 `--maritime`。请等所有检测结束后再运行 `disable` 恢复基础配置。
+After `verify --full` and the Maritime checks above, export a test summary. Omit `--maritime` for a platform-only check. Wait for all detection jobs to finish before running `disable` to restore the base configuration.
 
 ```bash
 python3 -B scripts/collect_validation.py --maritime > local/geo/artifacts/summary.json
@@ -133,17 +135,17 @@ python3 -B maritimectl.py disable
 python3 -B geoctl.py stop
 ```
 
-## 常见问题
+## Troubleshooting
 
-| 情况 | 处理方式 |
+| Symptom or goal | What to do |
 |---|---|
-| 已有完整缓存 | 运行 `CPU_OFFLINE=1 bash scripts/produce.sh --full`。Maritime 可用 `prepare --offline`。先确认源码、依赖、影像和模型齐全 |
-| 上游版本或工作树发生变化 | 对照[版本清单](../geo/locks/sources.sh)，另建目录检出所需提交，保留原目录中的改动 |
-| 下载中断、摘要不符或软件源下架旧包 | 检查来源和文件长度。用 SHA-256 匹配的缓存文件恢复，或单独更新版本并重新测试 |
-| `systemctl --user` 或 `bwrap` 不可用 | 检查登录会话和用户命名空间。离线检索可单独运行 |
-| 套接字路径过长或端口冲突 | 在短路径下安装，确认 18102、18202 和 13101 端口空闲 |
-| `ready=true` 但显示 `degraded` | 查看失败的探针。测试机上 12 项必需服务均就绪，只有可选的 Phoenix 未启用 |
-| 看不到船舶工具 | 运行 `python3 -B maritimectl.py health`，确认客户端已连接 Maritime 的 stdio 服务 |
-| 想查输入或运行日志 | `local/geo/artifacts/` 保存汇总数据，`local/geo/maritime/evidence/` 保存检测记录。每项作业在 `local/geo/maritime/runs/`，服务日志在 `local/geo/logs/` |
+| Run entirely from cache | Use `CPU_OFFLINE=1 bash scripts/produce.sh --full` or Maritime's `prepare --offline`. Check that you have the source, dependencies, imagery and models |
+| The upstream revision or working tree has changed | Check the [revision manifest](../geo/locks/sources.sh). Check out the required commit in a separate directory to preserve your edits |
+| A download stops, a checksum fails or a package disappears | Check the source and file size. Restore a cached file with the expected SHA-256, or update the pinned version separately and retest |
+| `systemctl --user` or `bwrap` is unavailable | Check the login session and user namespaces. Offline retrieval can run independently |
+| A socket path is too long or a port is busy | Use a shorter installation path and free ports 18102, 18202 and 13101 |
+| `ready=true` with status `degraded` | Inspect the failing probe. On our host all 12 required components were ready and only the optional Phoenix service was disabled |
+| Maritime tools are missing | Run `python3 -B maritimectl.py health` and check that the client connects to the Maritime stdio server |
+| Find inputs, outputs and logs | Summaries are in `local/geo/artifacts/`, detection records in `local/geo/maritime/evidence/`, individual jobs in `local/geo/maritime/runs/` and service logs in `local/geo/logs/` |
 
-要把检测结果叠加到影像上，可在同一台机器安装 [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps/blob/v0.1.0/docs/setup.md)。
+To view detections overlaid on the imagery, install [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps/blob/main/docs/setup.md) on the same machine.

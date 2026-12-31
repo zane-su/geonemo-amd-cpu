@@ -7,11 +7,11 @@ Run [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) on AMD CPUs. Search sate
 We reproduced both upstream examples on a Linux workstation with an AMD Ryzen AI Max+ 395. For Pi Agent and the visual task center, see [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps).
 
 [Quick start](#quick-start) · [CPU support](#cpu-support) · [Vessel detection](#maritime-vessel-detection) · [Services](#services-and-integrations)<br>
-Guides in Chinese · [Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
+[Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
 
 ## Finding similar patches
 
-The query at the top left shows a vessel off Long Beach on October 4. We used Clay v1.5 to search 910 Sentinel-2 patches. The closest match came from October 14. FAISS and the GeoNeMo retrieval service returned the [same 14 patches in the same order](docs/validation.md#港区相似切片检索) as the upstream example.
+The query at the top left shows a vessel off Long Beach on October 4. We used Clay v1.5 to search 910 Sentinel-2 patches. The closest match came from October 14. FAISS and the GeoNeMo retrieval service returned the [same 14 patches in the same order](docs/validation.md#similar-patches-near-the-ports) as the upstream example.
 
 ![Clay retrieval report with the query at top left and 14 harbor patches ranked by similarity](docs/screenshots/clay-retrieval-en.png)
 
@@ -23,12 +23,12 @@ The project retains GeoNeMo's REST and MCP interfaces, geographic knowledge base
 
 | Step | GPU | CPU |
 |---|---|---|
-| Raster I/O | [cuGeo](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) | [Rasterio, GDAL, pyproj](geo/sentinel.py) and [NumPy](geo/kernels.py) |
+| Raster I/O | [cuGeo](docs/architecture.md#cpu-implementations-of-cuda-operations) | [Rasterio, GDAL, pyproj](geo/sentinel.py) and [NumPy](geo/kernels.py) |
 | Encoding | Clay v1.5 on GPU | [PyTorch FP32](geo/embed.py) using the upstream Clay encoder |
 | Search | cuVS | [FAISS](geo/table.py) exact L2 search |
 | Vessels | Remote jobs | [Local worker](geo/maritime/jobs.py) with [CircleNet](geo/maritime/s1.py) or [AllenAI](geo/maritime/s2.py) |
 
-GDAL decodes JPEG 2000 imagery in place of nvJPEG2000. Offline search uses FAISS `IndexFlatL2`. Online retrieval uses [Milvus CPU FLAT](geo/publish.py). The upstream configuration [switches index types](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) at 1,024 vectors.
+GDAL decodes JPEG 2000 imagery in place of nvJPEG2000. Offline search uses FAISS `IndexFlatL2`. Online retrieval uses [Milvus CPU FLAT](geo/publish.py). The upstream configuration [switches index types](docs/architecture.md#cpu-implementations-of-cuda-operations) at 1,024 vectors.
 
 ## Quick start
 
@@ -57,7 +57,7 @@ Each row lists rank, date, row, column and score. The script saves the full resu
 
 ## Maritime vessel detection
 
-Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical imagery. On the October 24 Sentinel-2 scene, the [offline run and the MCP job](docs/validation.md#maritime-船舶检测) each returned **304 candidates**. Of those, [93 fell inside the Los Angeles and Long Beach port area](https://github.com/zane-su/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md#4-maritime-与三项案例).
+Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical imagery. On the October 24 Sentinel-2 scene, the [offline run and the MCP job](docs/validation.md#maritime-vessel-detection) each returned **304 candidates**. Of those, [93 fell inside the Los Angeles and Long Beach port area](https://github.com/zane-su/geonemo-extensions-apps/blob/main/docs/validation.md#4-maritime-and-three-reference-cases).
 
 ![Maritime review showing 93 port candidates on the left and a close-up of candidate 000162 on the right](docs/screenshots/maritime-port.png)
 
@@ -65,8 +65,8 @@ Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical im
 
 ## Services and integrations
 
-- [Start GeoNeMo](docs/setup.md#2-启动-geonemo-服务) to import the vectors and query them over REST or MCP. Keep the services on loopback. The development profile disables REST authentication.
-- [Run Maritime](docs/setup.md#3-运行-maritime-船舶检测) to download full scenes and detector weights, then export candidate locations and scores.
+- [Start GeoNeMo](docs/setup.md#2-start-geonemo-services) to import the vectors and query them over REST or MCP. Keep the services on loopback. The development profile disables REST authentication.
+- [Run Maritime](docs/setup.md#3-run-maritime-vessel-detection) to download full scenes and detector weights, then export candidate locations and scores.
 - Install [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps) to call models from Pi Agent and inspect segmentation masks and vessel overlays in the task center.
 
 ## License
@@ -75,4 +75,4 @@ Contains modified Copernicus Sentinel data (2026).
 
 Original contributions use the [MIT License](LICENSE). The two inference files adapted from NVIDIA retain [Apache-2.0](LICENSES/Apache-2.0.txt). See [third-party sources](THIRD_PARTY.md) and [NOTICE](NOTICE).
 
-[Troubleshooting](docs/setup.md#常见问题) · [Issues](https://github.com/zane-su/geonemo-amd-cpu/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Troubleshooting](docs/setup.md#troubleshooting) · [Issues](https://github.com/zane-su/geonemo-amd-cpu/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
