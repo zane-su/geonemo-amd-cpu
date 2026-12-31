@@ -1,13 +1,21 @@
-# GeoNeMo AMD CPU
+<h1 align="center">
+  <img src="https://repository-images.githubusercontent.com/1518127213/182574f4-4f9b-4538-907c-72e18ca47c0d" alt="GeoNeMo AMD CPU" width="800">
+</h1>
 
-**English** | [简体中文](README.zh-CN.md)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  &nbsp; | &nbsp;
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="#cpu-support">CPU support</a> ·
+  <a href="#maritime-vessel-detection">Vessel detection</a> ·
+  <a href="#services-and-integrations">Services</a>
+</p>
 
 Run [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) on AMD CPUs. Search satellite imagery and detect vessels without CUDA or ROCm.
 
 We reproduced both upstream examples on a Linux workstation with an AMD Ryzen AI Max+ 395. For Pi Agent and the visual task center, see [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps).
 
-[Quick start](#quick-start) · [CPU support](#cpu-support) · [Vessel detection](#maritime-vessel-detection) · [Services](#services-and-integrations)<br>
-[Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
+**Docs** &nbsp; [Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
 
 ## Finding similar patches
 

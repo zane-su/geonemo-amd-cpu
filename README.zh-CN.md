@@ -1,12 +1,21 @@
-# GeoNeMo AMD CPU
+<h1 align="center">
+  <img src="https://repository-images.githubusercontent.com/1518127213/182574f4-4f9b-4538-907c-72e18ca47c0d" alt="GeoNeMo AMD CPU" width="800">
+</h1>
 
-[English](README.md) | **简体中文**
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong>
+  &nbsp; | &nbsp;
+  <a href="#快速开始"><strong>快速开始</strong></a> ·
+  <a href="#cpu-适配">CPU 适配</a> ·
+  <a href="#maritime-船舶检测">船舶检测</a> ·
+  <a href="#部署与集成">部署与集成</a>
+</p>
 
 在 AMD CPU 上运行 [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo)，检索卫星影像、检测船舶，无需安装 CUDA 或 ROCm。
 
 我们在搭载 AMD Ryzen AI Max+ 395 的 Linux 工作站上复现了这两个官方示例。如需 Pi Agent 和可视化任务中心，请参阅 [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps/blob/main/README.zh-CN.md)。
 
-[快速开始](#快速开始) · [CPU 适配](#cpu-适配) · [船舶检测](#maritime-船舶检测) · [安装指南](docs/zh-CN/setup.md) · [架构与源码](docs/zh-CN/architecture.md) · [测试结果](docs/zh-CN/validation.md)
+**文档** &nbsp; [安装指南](docs/zh-CN/setup.md) · [架构与源码](docs/zh-CN/architecture.md) · [测试结果](docs/zh-CN/validation.md)
 
 ## 港区相似切片检索
 
