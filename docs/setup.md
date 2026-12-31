@@ -1,6 +1,6 @@
 # 安装与运行
 
-[首页](../README.md) · [架构](architecture.md) · [测试结果](validation.md) · [安全说明](../SECURITY.md)
+[首页](../README.zh-CN.md) · [架构](architecture.md) · [测试结果](validation.md) · [安全说明](../SECURITY.md)
 
 从仓库根目录运行命令。脚本在 `geonemo/` 检出 NVIDIA 源码，把依赖、数据和日志放在 `local/geo/`。两个目录都在 Git 忽略列表中。请使用普通用户和默认启用断言的 Python，入口会检查这两项。
 
@@ -18,7 +18,7 @@
 
 | 基础平台 | 扩展与任务中心 | NVIDIA GeoNeMo |
 |---|---|---|
-| [`geonemo-amd-cpu v0.1.0`](https://github.com/swooshzq1012/geonemo-amd-cpu/tree/v0.1.0) | [`geonemo-extensions-apps v0.1.0`](https://github.com/swooshzq1012/geonemo-extensions-apps/tree/v0.1.0) | [`d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81) |
+| [`geonemo-amd-cpu v0.1.0`](https://github.com/zane-su/geonemo-amd-cpu/tree/v0.1.0) | [`geonemo-extensions-apps v0.1.0`](https://github.com/zane-su/geonemo-extensions-apps/tree/v0.1.0) | [`d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81) |
 
 只做 CPU 检索和船舶检测时，安装基础平台即可。
 
@@ -146,4 +146,4 @@ python3 -B geoctl.py stop
 | 看不到船舶工具 | 运行 `python3 -B maritimectl.py health`，确认客户端已连接 Maritime 的 stdio 服务 |
 | 想查输入或运行日志 | `local/geo/artifacts/` 保存汇总数据，`local/geo/maritime/evidence/` 保存检测记录。每项作业在 `local/geo/maritime/runs/`，服务日志在 `local/geo/logs/` |
 
-要把检测结果叠加到影像上，可在同一台机器安装 [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/setup.md)。
+要把检测结果叠加到影像上，可在同一台机器安装 [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps/blob/v0.1.0/docs/setup.md)。

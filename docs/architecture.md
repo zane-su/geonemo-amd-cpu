@@ -1,6 +1,6 @@
 # GeoNeMo 的 CPU 适配
 
-[项目首页](../README.md) · [安装](setup.md) · [测试结果](validation.md) · [来源与许可](../THIRD_PARTY.md)
+[项目首页](../README.zh-CN.md) · [安装](setup.md) · [测试结果](validation.md) · [来源与许可](../THIRD_PARTY.md)
 
 从一幅港区影像出发，可以问两个不同的问题。找相似画面时，Clay 为每张切片生成向量，再按距离排序。找船舶时，Maritime 读取整景产品，运行检测器并合并相邻切块中的候选。两条流程共用 GeoNeMo 的服务接口，各有自己的输入、模型和输出。
 
@@ -46,7 +46,7 @@ flowchart TB
 | Applications | [参考 Console](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/reference/application/console) 的 Next.js 应用 | [在本机构建和启动原版 Console](../scripts/console.sh)，保留上游版权声明 |
 | Toolkit | [核心服务](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/core.md)、[Knowledge](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/knowledge.md)、[GKB](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/gkb.md)、[工具](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/tools.md)、[Skills](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/skills.md)、SDK 和数据库迁移 | [配置访问范围](../geo/settings.py)、[管理服务进程](../geo/runtime.py)、[导入数据](../geo/publish.py)、[核对服务查询](../geo/verify.py) |
 | Packs | [Sentinel 的 SAFE 解析](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/packs/sentinel/pipelines/ingest/safe.py)、[ClayEncoder](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/packs/sentinel/pipelines/ingest/clay_embed.py)、[Maritime](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/packs/maritime/README.md) 的模型定义和后处理 | 在 CPU 上处理栅格、编码、检索，并为船舶检测提供本地执行器 |
-| Agent orchestration | 上游将智能体编排列为[可选组件](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/orchestration.md) | 保留 MCP 入口。Pi 的工具选择和对话界面在[扩展项目](https://github.com/swooshzq1012/geonemo-extensions-apps)中实现 |
+| Agent orchestration | 上游将智能体编排列为[可选组件](https://github.com/NVIDIA/GeoNeMo/blob/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/docs/architecture/orchestration.md) | 保留 MCP 入口。Pi 的工具选择和对话界面在[扩展项目](https://github.com/zane-su/geonemo-extensions-apps)中实现 |
 | Contracts | [REST、MCP 工具目录和类型化客户端](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81/contracts)、船舶任务输入输出类型 | 使用这些类型校验数据、请求和检测结果，按工作目录配置本机地址和权限 |
 
 ## CUDA 相关操作如何在 CPU 上运行
@@ -85,6 +85,6 @@ flowchart TB
 
 ## 接入扩展项目
 
-[GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/architecture.md) 在同一台机器上读取已校验的 GeoNeMo 源码、Python 环境、切片及选定的 SAFE 产品。它通过 REST、只读 HTTP MCP 和 Maritime stdio MCP 获取目录及任务结果，用切片 ID、记录号和任务号关联样本与叠图。
+[GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps/blob/v0.1.0/docs/architecture.md) 在同一台机器上读取已校验的 GeoNeMo 源码、Python 环境、切片及选定的 SAFE 产品。它通过 REST、只读 HTTP MCP 和 Maritime stdio MCP 获取目录及任务结果，用切片 ID、记录号和任务号关联样本与叠图。
 
 基础平台可单独运行。扩展项目管理样本版本、五个实验模型、Pi、专题报告和任务中心。两个项目各有独立的启动脚本和 Console。

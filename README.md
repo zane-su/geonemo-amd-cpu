@@ -1,46 +1,51 @@
 # GeoNeMo AMD CPU
 
-[English](README.en.md) · [快速开始](#快速开始) · [船舶检测](#maritime-船舶检测) · [安装指南](docs/setup.md) · [架构与源码](docs/architecture.md) · [测试结果](docs/validation.md)
+**English** | [简体中文](README.zh-CN.md)
 
-在 CPU 上运行 [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) 的卫星影像检索和船舶检测，无需 CUDA 或 ROCm。我们在搭载 AMD Ryzen AI Max+ 395 的 Linux 工作站上复现了两个官方示例。
+Run [NVIDIA GeoNeMo](https://github.com/NVIDIA/GeoNeMo) on AMD CPUs. Search satellite imagery and detect vessels without CUDA or ROCm.
 
-## 港区相似切片检索
+We reproduced both upstream examples on a Linux workstation with an AMD Ryzen AI Max+ 395. For Pi Agent and the visual task center, see [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps).
 
-我们用 Clay v1.5 对长滩港附近的 910 张 Sentinel-2 切片编码，再用左上角的船舶影像检索相似切片。查询图拍摄于 2026 年 10 月 4 日，排名第一的切片来自 10 月 14 日。FAISS 和 GeoNeMo 在线服务返回的[前 14 张切片及其顺序](docs/validation.md#港区相似切片检索)均与官方示例一致。
+[Quick start](#quick-start) · [CPU support](#cpu-support) · [Vessel detection](#maritime-vessel-detection) · [Services](#services-and-integrations)<br>
+Guides in Chinese · [Installation](docs/setup.md) · [Architecture](docs/architecture.md) · [Test results](docs/validation.md)
 
-![Clay 检索报告，左上角为查询图，其余 14 张港区切片按相似度从高到低排列](docs/screenshots/clay-retrieval-zh.png)
+## Finding similar patches
 
-*截图来自本机定制的 GKB 报告。切片下方依次标出观测日期、位置和匹配分数。分数越接近 0，两张图越相似。*
+The query at the top left shows a vessel off Long Beach on October 4. We used Clay v1.5 to search 910 Sentinel-2 patches. The closest match came from October 14. FAISS and the GeoNeMo retrieval service returned the [same 14 patches in the same order](docs/validation.md#港区相似切片检索) as the upstream example.
 
-## CPU 适配
+![Clay retrieval report with the query at top left and 14 harbor patches ranked by similarity](docs/screenshots/clay-retrieval-en.png)
 
-项目沿用 GeoNeMo 的 REST、MCP、地理知识库（GKB）和原版 Console。影像处理与模型推理都在 CPU 上执行，Radeon 8060S 可以留给本地语言模型。
+*Our local GKB report shows the acquisition date and location under each patch. Scores closer to zero indicate a closer match.*
 
-| 处理步骤 | 上游实现 | CPU 实现 |
+## CPU support
+
+The project retains GeoNeMo's REST and MCP interfaces, geographic knowledge base (GKB) and reference Console. Image processing and inference run on the CPU, leaving the Radeon 8060S available for a local language model.
+
+| Step | GPU | CPU |
 |---|---|---|
-| 解码、坐标转换与重采样 | [cuGeo](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) | [Rasterio、GDAL、pyproj](geo/sentinel.py) 和 [NumPy](geo/kernels.py) |
-| 切片编码 | Clay v1.5 GPU 推理 | [PyTorch FP32](geo/embed.py)，复用上游编码器 |
-| 离线向量检索 | cuVS | [FAISS](geo/table.py) 精确检索 |
-| 整景船舶检测 | Maritime 远程 GPU 任务 | [本地执行器](geo/maritime/jobs.py)调用 [CircleNet](geo/maritime/s1.py) 或 [AllenAI 检测器](geo/maritime/s2.py) |
+| Raster I/O | [cuGeo](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) | [Rasterio, GDAL, pyproj](geo/sentinel.py) and [NumPy](geo/kernels.py) |
+| Encoding | Clay v1.5 on GPU | [PyTorch FP32](geo/embed.py) using the upstream Clay encoder |
+| Search | cuVS | [FAISS](geo/table.py) exact L2 search |
+| Vessels | Remote jobs | [Local worker](geo/maritime/jobs.py) with [CircleNet](geo/maritime/s1.py) or [AllenAI](geo/maritime/s2.py) |
 
-GDAL 负责原来由 nvJPEG2000 完成的影像解码。离线检索使用 FAISS 的 `IndexFlatL2`，在线检索使用 [Milvus CPU FLAT](geo/publish.py)。向量数达到 1,024 条时，上游配置会[切换索引类型](docs/architecture.md#cuda-相关操作如何在-cpu-上运行)。
+GDAL decodes JPEG 2000 imagery in place of nvJPEG2000. Offline search uses FAISS `IndexFlatL2`. Online retrieval uses [Milvus CPU FLAT](geo/publish.py). The upstream configuration [switches index types](docs/architecture.md#cuda-相关操作如何在-cpu-上运行) at 1,024 vectors.
 
-## 快速开始
+## Quick start
 
-需要 Pi Agent 和任务中心时，请将基础平台 `v0.1.0` 与 [GeoNeMo Extensions & Apps v0.1.0](https://github.com/swooshzq1012/geonemo-extensions-apps/tree/v0.1.0) 配套安装。两者使用同一版 [NVIDIA GeoNeMo `d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81)。
+For Pi Agent and the task center, pair this CPU release (`v0.1.0`) with [GeoNeMo Extensions & Apps v0.1.0](https://github.com/zane-su/geonemo-extensions-apps/tree/v0.1.0). Both use [NVIDIA GeoNeMo `d7d7f93`](https://github.com/NVIDIA/GeoNeMo/tree/d7d7f93cc6d8f9fb28ed6e3d832c229bd32e9d81).
 
-这个例子在本地检索洛杉矶港和长滩港的五景 Sentinel-2 影像，无需启动数据库或 Web 服务。
+Search five Sentinel-2 scenes covering the ports of Los Angeles and Long Beach. This example runs offline once the inputs are downloaded. It needs no database or web service.
 
-使用 Ubuntu 24.04 x86-64 的普通用户账号，准备好 Python 3.12、Bash、Git、curl、flock 和 sha256sum。首次运行会下载约 8.17 GB 的影像和模型权重，软件依赖另计。
+Use a regular user account on Ubuntu 24.04 x86-64 with Python 3.12, Bash, Git, curl, flock and sha256sum. The first run downloads about 8.17 GB of imagery and model weights in addition to software dependencies.
 
 ```bash
-git clone --branch v0.1.0 https://github.com/swooshzq1012/geonemo-amd-cpu.git
+git clone --branch v0.1.0 https://github.com/zane-su/geonemo-amd-cpu.git
 cd geonemo-amd-cpu
 bash scripts/bootstrap.sh cpu
 bash scripts/produce.sh --full
 ```
 
-脚本先将影像切成 128 × 128 像素的图块，再用 Clay 编码。查询图取自 2026 年 10 月 4 日的 `r7296 c9472`。排除查询图本身后，程序打印 14 条匹配结果。测试机上的前三条如下。
+Clay encodes 910 patches, each 128 × 128 pixels. The script uses `r7296 c9472` from October 4, 2026 as the query and prints its 14 nearest neighbors, excluding the query itself. These were the top three matches on our test machine.
 
 ```text
 1 2026-10-14 r7040 c9472 -0.0355845
@@ -48,26 +53,26 @@ bash scripts/produce.sh --full
 3 2026-10-14 r7040 c9344 -0.0613763
 ```
 
-每行依次为排名、日期、行号、列号和分数。完整结果保存在 `local/geo/artifacts/offline.json`。
+Each row lists rank, date, row, column and score. The script saves the full results to `local/geo/artifacts/offline.json`.
 
-## Maritime 船舶检测
+## Maritime vessel detection
 
-Maritime 在 Sentinel-1 雷达影像和 Sentinel-2 光学影像上定位船舶。对 10 月 24 日的 Sentinel-2 整景影像，[离线推理和 MCP 任务](docs/validation.md#maritime-船舶检测)都得到 **304 个候选**，其中 [93 个位于洛杉矶港和长滩港附近](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md#4-maritime-与三项案例)。
+Maritime locates vessel candidates in Sentinel-1 radar and Sentinel-2 optical imagery. On the October 24 Sentinel-2 scene, the [offline run and the MCP job](docs/validation.md#maritime-船舶检测) each returned **304 candidates**. Of those, [93 fell inside the Los Angeles and Long Beach port area](https://github.com/zane-su/geonemo-extensions-apps/blob/v0.1.0/docs/validation.md#4-maritime-与三项案例).
 
-![Maritime 船舶复核页，左侧显示港区候选分布，右侧放大选中的 000162 号候选](docs/screenshots/maritime-port.png)
+![Maritime review showing 93 port candidates on the left and a close-up of candidate 000162 on the right](docs/screenshots/maritime-port.png)
 
-*[Maritime 复核页](https://github.com/swooshzq1012/geonemo-extensions-apps/blob/v0.1.0/geoext/maritime/review.html)来自扩展项目。左图黄圈选中的 000162 号候选位于 10 月 4 日查询图覆盖的海域，右图显示该候选在 10 月 24 日影像中的局部细节。*
+*The yellow circle marks candidate 000162, shown at right. It falls within the footprint of the October 4 query patch. The screenshot comes from the [Maritime review page](https://github.com/zane-su/geonemo-extensions-apps/blob/v0.1.0/geoext/maritime/review.html) in the extensions project.*
 
-## 部署与集成
+## Services and integrations
 
-- [启动 GeoNeMo 服务](docs/setup.md#2-启动-geonemo-服务)，导入向量并通过 REST 或 MCP 检索。开发环境默认关闭 REST 认证，请仅监听 `127.0.0.1`。
-- [运行 Maritime](docs/setup.md#3-运行-maritime-船舶检测)，准备整景产品和检测权重，导出船舶候选的位置与分数。
-- 安装 [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps)，用 Pi Agent 调用模型，在任务中心查看分割掩膜和船舶叠图。
+- [Start GeoNeMo](docs/setup.md#2-启动-geonemo-服务) to import the vectors and query them over REST or MCP. Keep the services on loopback. The development profile disables REST authentication.
+- [Run Maritime](docs/setup.md#3-运行-maritime-船舶检测) to download full scenes and detector weights, then export candidate locations and scores.
+- Install [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps) to call models from Pi Agent and inspect segmentation masks and vessel overlays in the task center.
 
-## 许可
+## License
 
 Contains modified Copernicus Sentinel data (2026).
 
-原创代码采用 [MIT](LICENSE)。两份改编自 NVIDIA 的推理文件沿用 [Apache-2.0](LICENSES/Apache-2.0.txt)。详见[第三方来源](THIRD_PARTY.md)和[版权声明](NOTICE)。
+Original contributions use the [MIT License](LICENSE). The two inference files adapted from NVIDIA retain [Apache-2.0](LICENSES/Apache-2.0.txt). See [third-party sources](THIRD_PARTY.md) and [NOTICE](NOTICE).
 
-[常见问题](docs/setup.md#常见问题) · [报告问题](https://github.com/swooshzq1012/geonemo-amd-cpu/issues) · [贡献指南](CONTRIBUTING.md) · [安全说明](SECURITY.md)
+[Troubleshooting](docs/setup.md#常见问题) · [Issues](https://github.com/zane-su/geonemo-amd-cpu/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

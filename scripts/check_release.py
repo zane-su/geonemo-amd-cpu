@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = {"docs", "geo", "LICENSES", "scripts", "tests", "validation"}
 TOP = {
     "README.md",
-    "README.en.md",
+    "README.zh-CN.md",
     "LICENSE",
     "NOTICE",
     "SECURITY.md",

@@ -5,8 +5,8 @@
 ## 选择项目
 
 - 影像读取、Clay 编码、向量检索、平台服务和 Maritime 执行器在这里维护。
-- 新模型、样本质量、Pi 和任务页面请提交到 [GeoNeMo Extensions & Apps](https://github.com/swooshzq1012/geonemo-extensions-apps)。
-- 报告问题请用 [Issues](https://github.com/swooshzq1012/geonemo-amd-cpu/issues)。涉及密钥、用户数据或权限的问题请先看[安全说明](SECURITY.md)。
+- 新模型、样本质量、Pi 和任务页面请提交到 [GeoNeMo Extensions & Apps](https://github.com/zane-su/geonemo-extensions-apps)。
+- 报告问题请用 [Issues](https://github.com/zane-su/geonemo-amd-cpu/issues)。涉及密钥、用户数据或权限的问题请先看[安全说明](SECURITY.md)。
 
 ## 测试改动
 
